@@ -145,8 +145,11 @@
             </a>
           </a-form-item>
           
-          <span style="font-size: 10px;display: inline-block;color: red;padding-left: 32px;">听说流利: 要求候选人能在对话、交流、面试等场景中，自信、清晰地表达观点，准确理解他人，展现自然流畅的语言能力，如不达标禁止选择。</span>
-          <span style="font-size: 10px;display: inline-block;color: red;padding-left: 32px;">读写流利: 要求候选人能精准理解并创作各类文本，熟练运用语言进行翻译或原创写作，如不达标禁止选择。</span>
+          <!-- <span style="font-size: 10px;display: inline-block;color: red;padding-left: 32px;">听说流利: 要求候选人能在对话、交流、面试等场景中，自信、清晰地表达观点，准确理解他人，展现自然流畅的语言能力，如不达标禁止选择。</span>
+          <span style="font-size: 10px;display: inline-block;color: red;padding-left: 32px;">读写流利: 要求候选人能精准理解并创作各类文本，熟练运用语言进行翻译或原创写作，如不达标禁止选择。</span> -->
+          <span style="font-size: 10px;display: block;color: red;padding-left: 32px;">✅️听说流利：可以无障碍参加Global会议/英文面试对答顺畅；【询问标准】是否可以无障碍参加Global会议/英文面试对答顺畅？</span>
+          <span style="font-size: 10px;display: block;color: red;padding-left: 32px;">✅️读写流利：无需借助工具顺利进行邮件收发；【询问标准】是否无需借助工具顺利进行邮件收发？</span>
+          <span style="font-size: 10px;display: block;color: red;padding-left: 32px;">✅️其它均为英文不佳。</span>
         </a-col>
       </a-row>
       <a-row v-if="expand">

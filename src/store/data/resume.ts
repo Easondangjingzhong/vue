@@ -61,7 +61,7 @@ export const brandCategoryArr = [
   { category: '化妆品', leibie: ['化妆品', '洗护', '集合店'] },
   { category: '食品茶品', leibie: ['食品', '茶叶'] },
   { category: '电子电器', leibie: ['美容仪器', '家用电器', '手机数码'] },
-  { category: '家具家居', leibie: ['家具', '家居', '家具卖场'] },
+  { category: '家具家居', leibie: ['潮玩动漫', '家具', '家居', '家具卖场'] },
   { category: '酒类', leibie: ['洋酒', '红酒', '白酒', '啤酒', '集合店'] },
   { category: '商超', leibie: ['购物中心', '仓储式会员店', '超市', '便利店'] },
   { category: '汽车摩托', leibie: ['新能源', '传统汽车', '摩托车', '集合店', '汽车用品'] },

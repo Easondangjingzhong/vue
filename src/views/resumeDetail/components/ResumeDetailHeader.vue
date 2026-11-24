@@ -253,7 +253,7 @@
         </a-button>
         <a-button
         style="margin-left: 4px;"
-          v-if="!isNR38 && showResumeAdd && resumeData.limitFlag == '限制禁推' && (resumeData.recommendLimit == '推荐' || resumeData.zhuCeFlag == '注册顾问' || !props.showResumeRightOutFlag) && resumeData.isBlack != '1' && (resumeData.checkFlag == '最新'|| resumeData.checkFlag == '已激活') && resumeProgressDetailScore >= 90 && (resumeData.resumeStatus != '外包保护期中' || !limitFlagRecommend) && !resumeData.notLimit"
+          v-if="!isNR38 && showResumeAdd && (resumeData.limitFlag == '限制禁推' || resumeData.limitFlag == 'OFFER') && (resumeData.recommendLimit == '推荐' || resumeData.zhuCeFlag == '注册顾问' || !props.showResumeRightOutFlag) && resumeData.isBlack != '1' && (resumeData.checkFlag == '最新'|| resumeData.checkFlag == '已激活') && resumeProgressDetailScore >= 90 && (resumeData.resumeStatus != '外包保护期中' || !limitFlagRecommend || (resumeData.limitFlag == 'OFFER' && limitFlagRecommend)) && !resumeData.notLimit"
           type="primary"
           danger
           size="middle"

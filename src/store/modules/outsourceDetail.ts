@@ -359,6 +359,7 @@ export const useOutsourceDetailStore = defineStore('app-OutsourceDetailStore', {
         jinxinMonth: item.jinxinMonth ? formatToMonth(item.jinxinMonth) : '',
         realEntryTime: item.realEntryTime ? formatToDate(item.realEntryTime) : '',
         realLeaveTime: item.realLeaveTime ? formatToDate(item.realLeaveTime) : '',
+        rMoney: (Number(item.rMoney || 0)+ Number(item.r2Money || 0)).toFixed(2),
         manageChargeAllocationRate: (
           Number(item.manageChargeAllocationTax || 0) -
           Number(item.manageChargeAllocationAfter || 0)
@@ -481,6 +482,7 @@ export const useOutsourceDetailStore = defineStore('app-OutsourceDetailStore', {
         };
       }) || []),
       { label: '石头岛', value: '石头岛' },
+      { label: '美最时', value: '美最时' },
     ],
     getOutsourceRecruitList: (state) => {
       const recruitList =
@@ -2374,31 +2376,98 @@ export const useOutsourceDetailStore = defineStore('app-OutsourceDetailStore', {
           temp.outFlag = resTeamMsg?.info[0]?.outFlag || '2';
           if (tempFlag) {
             const tempDetail = record.offerOutSourceDetails?.filter(
-              (item) => item.orderType === 1,
+              (item) => item.orderType === 1 && item.isMain === '1',
             )[0];
             if (this.haveZhaoFlag == '有招') {
               //const manageChargeTax = resTeamMsg?.info[0]?.outFlag === '1' ? (parseFloat(record.manageChargeTax) * 0.49).toFixed(2) : (parseFloat(record.manageChargeTax) * 0.46).toFixed(2);
+              const zhuanRate = record.recommend2RecruitId ? 0.125 : 0.25;
               temp.manageChargeTax = '0';
               temp.manageChargeRate = '0';
               temp.manageChargeAfter = '0';
-              temp.zhuanChargeTax = (parseFloat(record.zhuanChargeTax) * 0.25).toFixed(2);
-              temp.zhuanChargeRate = '25%';
+              temp.zhuanChargeTax = (parseFloat(record.zhuanChargeTax) * zhuanRate).toFixed(2);
+              temp.zhuanChargeRate = record.recommend2RecruitId ? '12.5%' : '25%';
               temp.zhuanChargeAfter =
-                ((parseFloat(record.zhuanChargeTax) * 0.25) / manageChargeRate).toFixed(2) || '0';
+                ((parseFloat(record.zhuanChargeTax) * zhuanRate) / manageChargeRate).toFixed(2) || '0';
             } else {
               const manageChargeAllocationTax =
                 resTeamMsg?.info[0]?.outFlag === '1'
-                  ? (parseFloat(record.manageChargeAllocationTax) * 0.49).toFixed(2)
-                  : (parseFloat(record.manageChargeAllocationTax) * 0.46).toFixed(2);
+                  ? (
+                      parseFloat(record.manageChargeAllocationTax) *
+                      (record.recommend2RecruitId ? 0.245 : 0.49)
+                    ).toFixed(2)
+                  : (
+                      parseFloat(record.manageChargeAllocationTax) *
+                      (record.recommend2RecruitId ? 0.23 : 0.46)
+                    ).toFixed(2);
               temp.manageChargeTax = manageChargeAllocationTax;
-              temp.manageChargeRate = resTeamMsg?.info[0]?.outFlag === '1' ? '49%' : '46%';
+              temp.manageChargeRate =
+                resTeamMsg?.info[0]?.outFlag === '1'
+                  ? record.recommend2RecruitId
+                    ? '24.5%'
+                    : '49%'
+                  : record.recommend2RecruitId
+                  ? '23%'
+                  : '46%';
               temp.manageChargeAfter = (
                 parseFloat(manageChargeAllocationTax) / manageChargeRate
               ).toFixed(2);
-              temp.zhuanChargeTax = (parseFloat(record.zhuanChargeTax) * 0.25).toFixed(2);
-              temp.zhuanChargeRate = '25%';
+              const zhuanRate = record.recommend2RecruitId ? 0.125 : 0.25;
+              temp.zhuanChargeTax = (parseFloat(record.zhuanChargeTax) * zhuanRate).toFixed(2);
+              temp.zhuanChargeRate = record.recommend2RecruitId ? '12.5%' : '25%';
               temp.zhuanChargeAfter =
-                ((parseFloat(record.zhuanChargeTax) * 0.25) / manageChargeRate).toFixed(2) || '0';
+                ((parseFloat(record.zhuanChargeTax) * zhuanRate) / manageChargeRate).toFixed(2) ||
+                '0';
+            }
+            temp.money = tempDetail?.money;
+            temp.taxIncluded = tempDetail?.taxIncluded;
+            temp.ratio = tempDetail?.ratio;
+            temp.offerNum = tempDetail?.offerNum;
+          }
+          this.costOfferDetailsForm.push(temp);
+        }
+      }
+      if (record.recommend2RecruitId) {
+        const formDataTemp = new FormData();
+        formDataTemp.append('id', record.recommend2RecruitId || '');
+        const resTeamMsg = await fetchApi.queryOutsourceTeamMsg(formDataTemp);
+        if (resTeamMsg.code == 1) {
+          let temp = {} as OfferDetailsItem;
+          temp.personId = record.personId || '';
+          temp.monthSalaryId = record.id || '';
+          temp.recruitId = record.recommend2RecruitId || '9999';
+          temp.counselor = record.recommend2RealNameEn || '公司';
+          temp.goodNewsTime = record.offerDetailMonth + '-01';
+          temp.isMain = '3';
+          temp.orderType = '1';
+          temp.teamId = resTeamMsg?.info[0]?.teamId || '9999';
+          temp.teamName = resTeamMsg?.info[0]?.teamName || '公司';
+          temp.outFlag = resTeamMsg?.info[0]?.outFlag || '2';
+          if (tempFlag) {
+            const tempDetail = record.offerOutSourceDetails?.filter(
+              (item) => item.orderType === 1 && item.isMain === '3',
+            )[0];
+            if (this.haveZhaoFlag == '有招') {
+              temp.manageChargeTax = '0';
+              temp.manageChargeRate = '0';
+              temp.manageChargeAfter = '0';
+              temp.zhuanChargeTax = (parseFloat(record.zhuanChargeTax) * 0.125).toFixed(2);
+              temp.zhuanChargeRate = '12.5%';
+              temp.zhuanChargeAfter =
+                ((parseFloat(record.zhuanChargeTax) * 0.125) / manageChargeRate).toFixed(2) || '0';
+            } else {
+              const manageChargeAllocationTax =
+                resTeamMsg?.info[0]?.outFlag === '1'
+                  ? (parseFloat(record.manageChargeAllocationTax) * 0.245).toFixed(2)
+                  : (parseFloat(record.manageChargeAllocationTax) * 0.23).toFixed(2);
+              temp.manageChargeTax = manageChargeAllocationTax;
+              temp.manageChargeRate = resTeamMsg?.info[0]?.outFlag === '1' ? '24.5%' : '23%';
+              temp.manageChargeAfter = (
+                parseFloat(manageChargeAllocationTax) / manageChargeRate
+              ).toFixed(2);
+              temp.zhuanChargeTax = (parseFloat(record.zhuanChargeTax) * 0.125).toFixed(2);
+              temp.zhuanChargeRate = '12.5%';
+              temp.zhuanChargeAfter =
+                ((parseFloat(record.zhuanChargeTax) * 0.125) / manageChargeRate).toFixed(2) || '0';
             }
             temp.money = tempDetail?.money;
             temp.taxIncluded = tempDetail?.taxIncluded;

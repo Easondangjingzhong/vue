@@ -31,7 +31,7 @@
           <a-tag v-if="column.key === 'checkFlag' && record.checkFlag === '2'" color="green">已核</a-tag>
           <a-tag v-if="column.key === 'bankPurchaseStatus' && record.bankPurchaseStatus === '1'" color="orange">采购</a-tag>
           <a v-if="column.key === 'personNum'" @click="handleClick(record.yearAndMonthJiao,record.companyName)"> {{ record.personNum }} </a>
-          <template v-if="column.key === 'action' && record.checkFlag === '2' && (record.companyName === '51社保' || record.companyName === '江苏今元')">
+          <template v-if="column.key === 'action' && record.checkFlag === '2' && (record.companyName === '51社保' || record.companyName === '51社保-天津博瑞' || record.companyName === '51社保-北京博瑞' || record.companyName === '江苏今元')">
           <a-dropdown>
             <span class="ant-dropdown-link" style="cursor: pointer;" @click.prevent>
               <MenuUnfoldOutlined style="font-size: 15px;"/>
@@ -325,7 +325,7 @@ const handleAddOutsourceSheBaoPurchaseCollect = async (record: any) => {
     content: '确认提交采购吗？',
     async onOk() {
       loading.value = true;
-    await outsourceDetailStore.addOutsourceSalaryPurchaseSheBao(record.yearAndMonth, record.companyName, record.shebaoTotal, record.personNum).then((res) => {
+    await outsourceDetailStore.addOutsourceSalaryPurchaseSheBao(record.yearAndMonthJiao, record.companyName, record.shebaoTotal, record.personNum).then((res) => {
     if (res.code == 1) {
       message.success('操作成功');
       outsourceDetailStore.queryOutsourceShebaoCollect("",record.yearAndMonth);

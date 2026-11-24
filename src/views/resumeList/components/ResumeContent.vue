@@ -388,7 +388,7 @@
             :title="loginVueUser.loginType == 'A' ? (record.blackRemark ? record.blackRemark : '此候选人已经存在公司黑名单中，禁止推荐') : '此候选人已经存在公司黑名单中，禁止推荐'"
             >黑名单</a-tag>
         </template>
-        <template v-if="column.key === 'action' && (loginVueUser.loginType == 'A' || loginVueUser.loginId == '475')">
+        <template v-if="column.key === 'action' && (loginVueUser.loginType == 'A' || loginVueUser.loginId == '475' || loginVueUser.loginId == '8659')">
           <a-dropdown>
             <span class="ant-dropdown-link" style="cursor: pointer;" @click.prevent>
               <MenuUnfoldOutlined style="font-size: 15px;"/>

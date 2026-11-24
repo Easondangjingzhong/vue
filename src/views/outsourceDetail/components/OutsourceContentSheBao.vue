@@ -136,7 +136,7 @@
 
      <a-tag v-if="column.key === 'shebaoCompany' && record.shebaoCompany === '江苏今元'" color="orange">江苏今元</a-tag>
      <a-tag v-if="column.key === 'shebaoCompany' && record.shebaoCompany === '北京博瑞'" color="blue">北京博瑞</a-tag>
-     <a-tag v-if="column.key === 'shebaoCompany' && record.shebaoCompany === '51社保'" color="pink">51社保</a-tag>
+     <a-tag v-if="column.key === 'shebaoCompany' && record.shebaoCompany?.includes('51社保')" color="pink">{{record.shebaoCompany}}</a-tag>
      <a-tag v-if="column.key === 'shebaoCompany' && record.shebaoCompany === '北京我推'" color="cyan">北京我推</a-tag>
      <a-tag v-if="column.key === 'shebaoCompany' && record.shebaoCompany === '苏州锐特'" color="purple">苏州锐特</a-tag>
      <a-tag v-if="column.key === 'shebaoCompany' && record.shebaoCompany === '天津博瑞'" color="green">天津博瑞</a-tag>

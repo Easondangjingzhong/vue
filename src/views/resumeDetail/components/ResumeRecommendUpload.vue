@@ -3,8 +3,8 @@
     <div class="word-left"></div>
     <div class="word-right">
       <div class="header-img">
-        <img v-if="templateType == '0'" src="http://www.wotui.com/images/youtai2.png" />
-        <img v-else src="http://www.wotui.com/images/wotuititle.png" />
+        <img v-if="templateType == '0'" src="http://work.wotui.com:8889/WTSM/images/youtai2.png" />
+        <img v-else src="http://work.wotui.com:8889/WTSM/images/wotuititle.png" />
       </div>
       <div class="header" v-if="(resumeShowFlag || resumeReportFlag) && resume.resumeReport">
         <h4 class="word-p">

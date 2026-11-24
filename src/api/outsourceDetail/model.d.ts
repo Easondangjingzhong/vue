@@ -511,6 +511,7 @@ export interface OutsourceMonthSalaryItem {
   otherPayKe?: string; //其他支付金额(客户)
   manageGongShi?: string; //管理公式
   rMoney?: string;
+  r2Money?: string;
   rRatio?: string;
   cMoney?: string;
   cRatio?: string;
@@ -525,6 +526,8 @@ export interface OutsourceMonthSalaryItem {
   offerMoney?: string;
   recommendRecruitId?: string;
   recommendRealNameEn?: string;
+  recommend2RecruitId?: string;
+  recommend2RealNameEn?: string;
   recruitId?: string;
   realNameEn?: string;
   discoverRecruitId?: string;
@@ -670,6 +673,8 @@ export interface ComprehensiveCostItem {
   offerMoney?: string;
   recommendRecruitId?: string;
   recommendRealNameEn?: string;
+  recommend2RecruitId?: string;
+  recommend2RealNameEn?: string;
   recruitId?: string;
   realNameEn?: string;
   discoverRecruitId?: string;

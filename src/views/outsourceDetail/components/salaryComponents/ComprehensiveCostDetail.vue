@@ -832,16 +832,19 @@ const calcCost = () => {
     // 服顾税后: 管理费1:40% + 管理费2:25%
     // 开顾税后: 管理费1:30% + 管理费2:25%
     // 定义计算配置
+    const temp = getOutsourcePersonPerformanceDetail.value[0];
+    const recommend2Rate = temp.recommend2RecruitId ? 0.125 : 0.25;
     let calcConfig = [
-      { type: '1', isMain: '1', rate1: 0, rate1_out: 0, rate2: 0.25, offerNum: 0 },
+      { type: '1', isMain: '1', rate1: 0, rate1_out: 0, rate2: recommend2Rate, offerNum: 0 },
+      { type: '1', isMain: '2', rate1: 0, rate1_out: 0, rate2: 0.125, offerNum: 0 },
       { type: '2', isMain: '1', rate1: 0.3, rate1_out: 0.3, rate2: 0.25, offerNum: 0 },
       { type: '3', isMain: '1', rate1: 0.4, rate1_out: 0.4, rate2: 0.25, offerNum: 0 },
       { type: '4', isMain: '1', rate1: 0.3, rate1_out: 0.3, rate2: 0.25, offerNum: 0 }
     ];
-    const temp = getOutsourcePersonPerformanceDetail.value[0];
     if (temp.discover2RecruitId) {
       calcConfig = [
-      { type: '1', isMain: '1', rate1: 0, rate1_out: 0, rate2: 0.25, offerNum: 0 },
+      { type: '1', isMain: '1', rate1: 0, rate1_out: 0, rate2: recommend2Rate, offerNum: 0 },
+      { type: '1', isMain: '2', rate1: 0, rate1_out: 0, rate2: 0.125, offerNum: 0 },
       { type: '2', isMain: '1', rate1: 0.3, rate1_out: 0.3, rate2: 0.25, offerNum: 0 },
       { type: '3', isMain: '1', rate1: 0.4, rate1_out: 0.4, rate2: 0.25, offerNum: 0 },
       { type: '4', isMain: '1', rate1: 0.15, rate1_out: 0.15, rate2: 0.125, offerNum: 0 },
@@ -865,16 +868,19 @@ const calcCost = () => {
     // 推顾税后: 管理费1:46% + 管理费2:25%
     //outFlag 是1时 分配是 管理费1:49%
     // 定义计算配置
+    const temp = getOutsourcePersonPerformanceDetail.value[0];
+    const hasRecommend2 = !!temp.recommend2RecruitId;
     let calcConfig = [
-      { type: '1', isMain: '1', rate1: 0.46, rate1_out: 0.49, rate2: 0.25, offerNum: 0.5 },
+      { type: '1', isMain: '1', rate1: hasRecommend2 ? 0.23 : 0.46, rate1_out: hasRecommend2 ? 0.245 : 0.49, rate2: hasRecommend2 ? 0.125 : 0.25, offerNum: hasRecommend2 ? 0.25 : 0.5 },
+      { type: '1', isMain: '2', rate1: 0.23, rate1_out: 0.245, rate2: 0.125, offerNum: 0.25 },
       { type: '2', isMain: '1', rate1: 0.18, rate1_out: 0.17, rate2: 0.25, offerNum: 0.063 },
       { type: '3', isMain: '1', rate1: 0.18, rate1_out: 0.17, rate2: 0.25, offerNum: 0.063 },
       { type: '4', isMain: '1', rate1: 0.18, rate1_out: 0.17, rate2: 0.25, offerNum: 0.063 }
     ];
-    const temp = getOutsourcePersonPerformanceDetail.value[0];
     if (temp.discover2RecruitId) {
       calcConfig = [
-      { type: '1', isMain: '1', rate1: 0.46, rate1_out: 0.49, rate2: 0.25, offerNum: 0.5 },
+      { type: '1', isMain: '1', rate1: hasRecommend2 ? 0.23 : 0.46, rate1_out: hasRecommend2 ? 0.245 : 0.49, rate2: hasRecommend2 ? 0.125 : 0.25, offerNum: hasRecommend2 ? 0.25 : 0.5 },
+      { type: '1', isMain: '2', rate1: 0.23, rate1_out: 0.245, rate2: 0.125, offerNum: 0.25 },
       { type: '2', isMain: '1', rate1: 0.18, rate1_out: 0.17, rate2: 0.25, offerNum: 0.063 },
       { type: '3', isMain: '1', rate1: 0.18, rate1_out: 0.17, rate2: 0.25, offerNum: 0.063 },
       { type: '4', isMain: '1', rate1: 0.09, rate1_out: 0.085, rate2: 0.125, offerNum: 0.0315 },

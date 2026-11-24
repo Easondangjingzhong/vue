@@ -53,8 +53,8 @@ const columns:TableColumnsType = [
   },
   {
     title: '总营收费',
-    dataIndex: 'moneyCahrgeTax',
-    key: 'moneyCahrgeTax',
+    dataIndex: 'totalCharge',
+    key: 'totalCharge',
     width: 50,
   },
   {
