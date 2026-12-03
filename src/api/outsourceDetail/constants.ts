@@ -37,6 +37,14 @@ export const shebaoCompanyOption = [
     label: '51社保',
     value: '51社保',
   },
+  {
+    label: '51社保-天津博瑞',
+    value: '51社保-天津博瑞',
+  },
+  {
+    label: '51社保-北京博瑞',
+    value: '51社保-北京博瑞',
+  },
    {
     label: '江苏今元',
     value: '江苏今元',

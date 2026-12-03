@@ -212,7 +212,7 @@
            @click="handleOpenResumeSnapshot"
           >快照</a-button>
          <a-button
-          v-if="props.showResumeRightOutFlag && showResumeAdd && resumeData.recruitId && (resumeData.limitFlag == '激活' || (resumeData.fristFlag == '首增' && resumeData.projectFlag == '在保'))"
+          v-if="props.showResumeRightOutFlag && showResumeAdd && resumeData.recruitId && (resumeData.limitFlag == '激活' || (resumeData.projectFlag == '在保' && (resumeData.fristFlag == '首增' || resumeData.isEnglish == '1')))"
           style="margin-left: 4px;background-color: orange;color: #fff;"
            size="middle"
           @click="handleAddCheckedTongbu"
@@ -224,13 +224,13 @@
           @click="handleOpenResumeUploadManage"
           >下载</a-button>
         <a-button
-          v-if="showResumeAdd && resumeData.recruitId && (resumeData.checkFlag == '待核' || resumeData.checkFlag == '过期')"
+          v-if="showResumeAdd && resumeData.recruitId && (resumeData.checkFlag == '待核' || resumeData.checkFlag == '过期' || (resumeData.checkFlag == '待激活' && resumeData.resumeStatus != '外包保护期中' && !props.showResumeRightOutFlag))"
           style="margin-left: 4px;background-color: orange;color: #fff;"
            size="middle"
           @click="handleAddChecked"
           >核对</a-button>
           <a-button
-          v-if="showResumeAdd && resumeData.recruitId && resumeData.checkFlag == '待激活' && resumeData.resumeStatus != '外包保护期中'"
+          v-if="props.showResumeRightOutFlag && showResumeAdd && resumeData.recruitId && resumeData.checkFlag == '待激活' && resumeData.resumeStatus != '外包保护期中'"
           style="margin-left: 4px;background-color: orange;color: #fff;"
            size="middle"
           @click="handleAddCheckedTwoYear"
@@ -242,92 +242,16 @@
           @click="handleOpenResumeCopy"
           >复制</a-button>
         <a-button
-        style="margin-left: 4px;"
-          v-if="!isNR38 && showResumeAdd && (resumeData.recommendLimit == '推荐' || resumeData.zhuCeFlag == '注册顾问') && resumeData.isBlack != '1' && (resumeData.checkFlag == '最新'|| resumeData.checkFlag == '已激活') && resumeProgressDetailScore >= 90 && (resumeData.resumeStatus != '外包保护期中' || !limitFlagRecommend)"
-          type="primary"
-          danger
+          v-if="recommendBtn.show"
+          style="margin-left: 4px"
           size="middle"
-          @click="handleRecommendCandidatePosition"
+          :type="recommendBtn.type || 'default'"
+          :danger="recommendBtn.danger"
+          :disabled="recommendBtn.disabled"
+          :title="recommendBtn.title"
+          @click="recommendBtn.click"
         >
-          {{ resumeData.recommendLimit }}
-        </a-button>
-        <a-button
-        style="margin-left: 4px;"
-          v-if="!isNR38 && showResumeAdd && (resumeData.limitFlag == '限制禁推' || resumeData.limitFlag == 'OFFER') && (resumeData.recommendLimit == '推荐' || resumeData.zhuCeFlag == '注册顾问' || !props.showResumeRightOutFlag) && resumeData.isBlack != '1' && (resumeData.checkFlag == '最新'|| resumeData.checkFlag == '已激活') && resumeProgressDetailScore >= 90 && (resumeData.resumeStatus != '外包保护期中' || !limitFlagRecommend || (resumeData.limitFlag == 'OFFER' && limitFlagRecommend)) && !resumeData.notLimit"
-          type="primary"
-          danger
-          size="middle"
-          @click="handleRecommendCandidatePosition"
-        >推荐</a-button>
-         <a-button
-        style="margin-left: 4px;"
-          v-if="!isNR38 && showResumeAdd && (resumeData.recommendLimit == '推荐' || resumeData.zhuCeFlag == '注册顾问') && resumeData.isBlack == '1' && (resumeData.checkFlag == '最新'|| resumeData.checkFlag == '已激活') && resumeProgressDetailScore >= 90 && (resumeData.resumeStatus != '外包保护期中' || !limitFlagRecommend) && !resumeData.notLimit"
-          size="middle"
-          :disabled="true"
-          title="此候选人已经存在公司黑名单中，禁止推荐"
-        >推荐</a-button>
-        <a-button
-        style="margin-left: 4px;"
-          v-if="!isNR38 && showResumeAdd && (resumeData.recommendLimit == '推荐' || resumeData.zhuCeFlag == '注册顾问') && (resumeData.checkFlag == '最新'|| resumeData.checkFlag == '已激活') && resumeProgressDetailScore < 90 && !resumeData.notLimit"
-          type="primary"
-          size="middle"
-          :disabled="true"
-          title="需要完整度90%后才能推荐"
-        >
-          {{ resumeData.recommendLimit }}
-        </a-button>
-        <a-button
-        style="margin-left: 4px;"
-          v-if="!isNR38 && showResumeAdd && resumeData.recommendLimit == '限制分单' && resumeData.isBlack != '1' && resumeData.checkFlag == '最新' && resumeProgressDetailScore >= 90 && !resumeData.notLimit"
-          type="primary"
-          danger
-          title="在保推荐分单"
-          size="middle"
-          @click="handleRecommendCandidatePosition"
-        >推荐</a-button>
-         <a-button
-        style="margin-left: 4px;"
-          v-if="!isNR38 && showResumeAdd && (resumeData.recommendLimit == '限制禁推') && resumeData.notLimit == '1' && resumeData.isBlack != '1' && resumeData.checkFlag == '最新' && resumeProgressDetailScore >= 90 "
-          type="primary"
-          danger
-          title="在保公司调查中"
-          size="middle"
-          @click="handleRecommendCandidatePosition"
-        >推荐</a-button>
-        <a-button
-        style="margin-left: 4px;"
-          v-if="!isNR38 && showResumeAdd && resumeData.recommendLimit == '限制分单' && resumeData.checkFlag == '最新' && resumeProgressDetailScore < 90"
-          type="primary"
-          :disabled="true"
-          size="middle"
-          title="需要完整度90%后才能推荐"
-        >推荐</a-button>
-        <a-button
-        style="margin-left: 4px;"
-          v-if="!isNR38 && showResumeAdd && resumeData.checkFlag == '待核'"
-          size="middle"
-          :disabled="true"
-          title="需要核对后才能推荐"
-        >
-        推荐
-        </a-button>
-        <a-button
-        style="margin-left: 4px;"
-          v-if="!isNR38 && showResumeAdd && resumeData.recommendLimit == '限制推荐' && resumeData.checkFlag != '待核' && !resumeData.notLimit"
-          size="middle"
-          :disabled="limitFlagRecommend"
-          title="OFFER推荐禁止"
-        >
-        推荐
-        </a-button>
-        <a-button
-        style="margin-left: 4px;"
-          v-if="((!isNR38 && showResumeAdd && resumeData.recommendLimit == '限制禁推' && resumeData.checkFlag != '待核') && props.showResumeRightOutFlag  && !resumeData.notLimit)"
-          size="middle"
-          :disabled="limitFlagRecommend"
-          title="在保推荐禁止"
-        >
-        推荐
+          {{ recommendBtn.text }}
         </a-button>
       </a-col>
     </a-row>
@@ -896,6 +820,88 @@
     const handleOrginalPathClose = () => {
       orginalPathHeaderShow.value = false;
     };
+  // 推荐按钮唯一状态：按优先级命中第一个场景，保证只渲染一个按钮
+  const recommendBtn = computed(() => {
+    const d = props.resumeData || {};
+    const state = (opts: Record<string, any> = {}) => ({
+      show: true,
+      type: 'default',
+      danger: false,
+      disabled: false,
+      title: '',
+      text: '推荐',
+      click: undefined,
+      ...opts,
+    });
+    if (isNR38.value || !props.showResumeAdd) return state({ show: false });
+    const score = resumeProgressDetailScore.value;
+    const isLatest = d.checkFlag == '最新' || d.checkFlag == '已激活';
+    const isNewest = d.checkFlag == '最新';
+    const notBlack = d.isBlack != '1';
+    const notLimited = !d.notLimit;
+    const normalLimit = d.recommendLimit == '推荐' || d.zhuCeFlag == '注册顾问';
+    const statusOk = d.resumeStatus != '外包保护期中' || !limitFlagRecommend.value;
+    const enabled = state({
+      type: 'primary',
+      danger: true,
+      click: handleRecommendCandidatePosition,
+    });
+    if (d.checkFlag == '待核') {
+      return state({ disabled: true, title: '需要核对后才能推荐' });
+    }
+    if (d.recommendLimit == '限制分单' && isNewest && score < 90) {
+      return state({ type: 'primary', disabled: true, title: '需要完整度90%后才能推荐' });
+    }
+    if (normalLimit && isLatest && score < 90 && notLimited) {
+      return state({
+        type: 'primary',
+        disabled: true,
+        title: '需要完整度90%后才能推荐',
+        text: d.recommendLimit,
+      });
+    }
+    if (normalLimit && d.isBlack == '1' && isLatest && score >= 90 && statusOk && notLimited) {
+      return state({ disabled: true, title: '此候选人已经存在公司黑名单中，禁止推荐' });
+    }
+    if (d.recommendLimit == '限制分单' && notBlack && isNewest && score >= 90 && notLimited) {
+      return { ...enabled, title: '在保推荐分单' };
+    }
+    if (
+      d.recommendLimit == '限制禁推' &&
+      d.notLimit == '1' &&
+      notBlack &&
+      isNewest &&
+      score >= 90
+    ) {
+      return { ...enabled, title: '在保公司调查中' };
+    }
+    if (
+      (d.limitFlag == '限制禁推' || d.limitFlag == 'OFFER') &&
+      (normalLimit || !props.showResumeRightOutFlag) &&
+      notBlack &&
+      isLatest &&
+      score >= 90 &&
+      (statusOk || (d.limitFlag == 'OFFER' && limitFlagRecommend.value)) &&
+      notLimited
+    ) {
+      return enabled;
+    }
+    if (normalLimit && notBlack && isLatest && score >= 90 && statusOk) {
+      return { ...enabled, text: d.recommendLimit };
+    }
+    if (
+      d.recommendLimit == '限制禁推' &&
+      d.checkFlag != '待核' &&
+      props.showResumeRightOutFlag &&
+      notLimited
+    ) {
+      return state({ disabled: limitFlagRecommend.value, title: '在保推荐禁止' });
+    }
+    if (d.recommendLimit == '限制推荐' && d.checkFlag != '待核' && notLimited) {
+      return state({ disabled: limitFlagRecommend.value, title: 'OFFER推荐禁止' });
+    }
+    return state({ show: false });
+  });
 </script>
 <style lang="less" scoped>
   .resume_header {

@@ -19,6 +19,10 @@
       :dataSource="filteredQingKuanZhixingMonth"
     >
    <template #bodyCell="{ column, record }">
+      <template v-if="column.key === 'companyName'">
+        {{ record.companyName }}
+        <a-tag v-if="record.billType === '1'" color="blue">转换费</a-tag>
+      </template>
       <a-tag v-if="column.key === 'zhangdanFlag'" :color="record.zhangdanFlag === '1' ? 'green' : 'orange'">{{ record.zhangdanFlag === '1' ? '已生成' : '待生成' }}</a-tag>
       <a-tag v-if="column.key === 'sendHr' && record.zhangdanFlag === '1'" :color="record.sendHr ? 'green' : 'orange'">{{ record.sendHr ? '已发' : '待发' }}</a-tag>
       <a-tag v-if="column.key === 'hrSure' && record.sendHr" :color="record.hrSure ? 'green' : 'orange'">{{ record.hrSure ? '已确认' : '待确认' }}</a-tag>
@@ -128,7 +132,7 @@
 
   <a-modal
     v-model:open="invoiceModalOpen"
-    title="开票"
+    :title="currentRow?.billType === '1' ? '开票（转换费）' : '开票'"
     :width="700"
     @cancel="handleCloseInvoice"
   >
@@ -140,6 +144,9 @@
     </template>
 
     <div v-show="currentStep === 1">
+      <div v-if="currentRow?.billType === '1'" style="margin-bottom: 8px; color: #fa8c16;">
+        转换费账单：下方金额为个人转换费，票号仅记录在账单上，不回写工资明细。
+      </div>
       <a-form layout="vertical">
         <a-form-item label="选择人员" v-if="availablePersonList.length > 0">
           <a-checkbox-group v-model:value="selectedSalaryIds" style="width: 100%;" @change="onPersonSelectionChange('invoice')">
@@ -239,7 +246,7 @@
 
   <a-modal
     v-model:open="invoiceFenModalOpen"
-    title="分函"
+    :title="currentRowInvoiceFen?.billType === '1' ? '分函（转换费）' : '分函'"
     :width="700"
     @cancel="handleCloseInvoiceFen"
   >
@@ -251,6 +258,9 @@
     </template>
 
     <div v-show="currentStep === 1">
+      <div v-if="currentRowInvoiceFen?.billType === '1'" style="margin-bottom: 8px; color: #fa8c16;">
+        转换费账单：下方金额为个人转换费，拆票新单继承转换费类型，不回写工资明细。
+      </div>
       <a-form layout="vertical">
         <a-form-item label="选择人员" v-if="availablePersonList.length > 0">
           <a-checkbox-group v-model:value="selectedSalaryIds" style="width: 100%;" @change="onPersonSelectionChange('invoiceFen')">
@@ -499,12 +509,17 @@ const selectedTotalCharge = computed(() => {
 });
 const tableSummary = computed(() => {
   return filteredQingKuanZhixingMonth.value.reduce(
-    (acc: { peopleNum: number; totalCharge: number }, item: any) => {
-      acc.peopleNum += Number(item?.peopleNum || 0);
+    (acc: { peopleNum: number; totalCharge: number; zhuanTotal: number }, item: any) => {
+      // 转换费行与工资行人员重叠，人数只统计工资行；费用合计含转换费
+      if (item?.billType === '1') {
+        acc.zhuanTotal += Number(item?.totalCharge || 0);
+      } else {
+        acc.peopleNum += Number(item?.peopleNum || 0);
+      }
       acc.totalCharge += Number(item?.totalCharge || 0);
       return acc;
     },
-    { peopleNum: 0, totalCharge: 0 },
+    { peopleNum: 0, totalCharge: 0, zhuanTotal: 0 },
   );
 });
 
@@ -927,9 +942,10 @@ const handleSubmitInvoiceFen = async () => {
 };
 
 const handleUpdateZhanDan = (record: any) => {
+  const isZhuan = record?.billType === '1';
   Modal.confirm({
     title: '提示',
-    content: '确认更新账单吗？',
+    content: isZhuan ? '确认更新转换费账单吗？' : '确认更新账单吗？',
     async onOk() {
       const collectId = getCollectId(record);
       const companyName = record?.companyName || '';
@@ -937,6 +953,12 @@ const handleUpdateZhanDan = (record: any) => {
       const zhixingMonth = record?.zhiXingMonth || outsourcePersonSalaryCommitYearAndMonth.value || '';
       const xinZiRi = record?.xinZiRi || '';
       const jobType = record?.jobType || '';
+      const billType = record?.billType || '0';
+      const brand = record?.brand || '';
+      if (billType === '1' && !brand) {
+        message.error('转换费账单缺少品牌，无法更新');
+        throw new Error('转换费账单缺少品牌');
+      }
 
       const res = await outsourceDetailStore.queryOutsourceQingKuanZhandan(
         collectId,
@@ -945,6 +967,8 @@ const handleUpdateZhanDan = (record: any) => {
         zhixingMonth,
         xinZiRi,
         jobType,
+        billType,
+        brand,
       );
       if (res && res.code === 1) {
         message.success('操作成功');

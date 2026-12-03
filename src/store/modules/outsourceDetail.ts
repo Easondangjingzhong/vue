@@ -1090,6 +1090,9 @@ export const useOutsourceDetailStore = defineStore('app-OutsourceDetailStore', {
       state.outsourceQingKuanZhixingMonth.map((item, index) => ({
         ...item,
         index: index + 1,
+        // billType '0'工资行 '1'转换费行，同键两行需唯一key
+        billType: item.billType || '0',
+        key: `${item.zhiXingMonth || ''}-${item.companyName || ''}-${item.brand || ''}-${item.xinZiRi || ''}-${item.jobType || ''}-${item.billType || '0'}-${index}`,
         xinZiRiShow: item.xinZiRi ? item.xinZiRi.split('-')[1] : '',
         sendTime: item.sendTime ? formatToDate(item.sendTime) : '',
         sureTime: item.sureTime ? formatToDate(item.sureTime) : '',
@@ -3306,6 +3309,8 @@ export const useOutsourceDetailStore = defineStore('app-OutsourceDetailStore', {
      * @param zhixingMonth
      * @param xinZiRi
      * @param jobType
+     * @param billType '0'工资（默认） '1'转换费
+     * @param brand billType='1'时必传，取汇总行brand
      * @returns
      */
     async queryOutsourceQingKuanZhandan(
@@ -3315,6 +3320,8 @@ export const useOutsourceDetailStore = defineStore('app-OutsourceDetailStore', {
       zhixingMonth?: string,
       xinZiRi?: string,
       jobType?: string,
+      billType?: string,
+      brand?: string,
     ) {
       try {
         const params = new FormData();
@@ -3324,6 +3331,10 @@ export const useOutsourceDetailStore = defineStore('app-OutsourceDetailStore', {
         params.append('zhixingMonth', zhixingMonth || '');
         params.append('xinZiRi', xinZiRi || '');
         params.append('jobType', jobType || '');
+        params.append('billType', billType || '0');
+        if (billType === '1') {
+          params.append('brand', brand || '');
+        }
         const res = await fetchApi.queryOutsourceQingKuanZhandan(params);
         return res;
       } catch (error) {

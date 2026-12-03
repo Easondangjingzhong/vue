@@ -30,6 +30,7 @@ enum URL {
   query_mapping_resumeId = '/candidateRecommend/resume-vue-query-cId-byResumeId.action',
   query_recommend_mappingId = '/candidateRecommend/resume-vue-query-recommend-bycId.action',
   add_recommend_appeal = '/candidateRecommend/resume-vue-add-candidateRecommendAppeal.action',
+  query_recommend_appeal_context = '/candidateRecommend/resume-vue-query-candidateRecommendAppealContext.action',
   add_recommend_candidate = '/candidateRecommend/resume-vue-add-candidateRecommend.action',
   query_candidate_position_request = '/candidate/resume-vue-query-candidate-position-request.action',
   check_candidate_recommend_repeat = '/candidateRecommend/resume-vue-check-candidateRecommend_chong.action',
@@ -137,6 +138,8 @@ const addCandidateRecommend = (formData: any) =>
   post<any>({ url: URL.add_recommend_candidate, data: formData });
 const addCandidateRecommendAppeal = (formData: any) =>
   post<any>({ url: URL.add_recommend_appeal, data: formData });
+const queryRecommendAppealContext = (formData: any) =>
+  post<any>({ url: URL.query_recommend_appeal_context, data: formData });
 const queryRecommendByMappingId = (formData: any) =>
   post<any>({ url: URL.query_recommend_mappingId, data: formData });
 const queryMappingIdByResumeId = (formData: any) =>
@@ -234,6 +237,7 @@ export default {
   queryCandidatePositionRequest,
   addCandidateRecommend,
   addCandidateRecommendAppeal,
+  queryRecommendAppealContext,
   queryRecommendByMappingId,
   queryMappingIdByResumeId,
   queryEnterpriseConsultant,

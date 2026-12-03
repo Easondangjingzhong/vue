@@ -190,6 +190,8 @@ const queryOutsourceQingKuanHrConfirm= async (data: any) =>
  * @param zhixingMonth
  * @param xinZiRi
  * @param jobType
+ * @param billType '0'工资（默认） '1'转换费
+ * @param brand billType='1'时必传，取汇总行brand
  * @returns
  */
 const queryOutsourceQingKuanZhandan= async (data: any) =>

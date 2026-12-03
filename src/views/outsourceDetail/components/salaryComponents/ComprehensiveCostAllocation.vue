@@ -14,7 +14,7 @@
     >
     <template #bodyCell="{ column, record }">
       <span v-if="column.key === 'orderType' && record.orderType === '1' && record.isMain === '1'">推顾</span>
-      <span v-if="column.key === 'orderType' && record.orderType === '1' && record.isMain === '2'">推顾2</span>
+      <span v-if="column.key === 'orderType' && record.orderType === '1' && record.isMain === '3'">推顾2</span>
       <span v-if="column.key === 'orderType' && record.orderType === '2'">企顾</span>
       <span v-if="column.key === 'orderType' && record.orderType === '3'">服顾</span>
       <span v-if="column.key === 'orderType' && record.orderType === '4' && record.isMain === '1'">开顾1</span>

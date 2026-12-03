@@ -232,18 +232,18 @@
         </a-col>
       </a-row>
 
-      <a-row :gutter="24" class="personalInfoBasicHeader">
+      <a-row v-if="hasWorkExperience" :gutter="24" class="personalInfoBasicHeader">
         <a-col :span="24">
           Work Experience
         </a-col>
       </a-row>
-      <a-row :gutter="24" class="personalInfoBasicHeader">
+      <a-row v-if="hasWorkExperience" :gutter="24" class="personalInfoBasicHeader">
         <a-col :span="24">
           工作经历（从最近服务单位倒叙至以前单位的方式填写）
         </a-col>
       </a-row>
 
-       <a-row :gutter="24">
+       <a-row v-if="hasWorkExperience" :gutter="24">
         <a-col :span="4" class="personalInfoThreeBottomBorder personalInfoCenter">
           Start/End Date<br/>
           起止年月
@@ -1794,18 +1794,18 @@
         </a-col>
       </a-row>
 
-      <a-row :gutter="24" class="personalInfoBasicHeader">
+      <a-row v-if="hasWorkExperience" :gutter="24" class="personalInfoBasicHeader">
         <a-col :span="24">
           Work Experience
         </a-col>
       </a-row>
-      <a-row :gutter="24" class="personalInfoBasicHeader">
+      <a-row v-if="hasWorkExperience" :gutter="24" class="personalInfoBasicHeader">
         <a-col :span="24">
           工作经历（从最近服务单位倒叙至以前单位的方式填写）
         </a-col>
       </a-row>
 
-       <a-row :gutter="24">
+       <a-row v-if="hasWorkExperience" :gutter="24">
         <a-col :span="4" class="personalInfoThreeBottomBorder personalInfoCenter">
           Start/End Date<br/>
           起止年月
@@ -2052,6 +2052,8 @@ const newJoinerPersonalInformationForm = ref({
   idPhotoZheng: '',
   idPhotoFan: '',
 } as NewJoinerPersonalInformationFormWithPhoto);
+// 无工作经历数据时，模板与 PDF 中整段工作经历区都不渲染
+const hasWorkExperience = computed(() => Array.isArray(newJoinerPersonalInformationForm.value.offerOutsourceWorks) && newJoinerPersonalInformationForm.value.offerOutsourceWorks.length > 0);
 const headPhotoDataUrl = ref<string>('');
 const generatedPdfFile = ref<File | null>(null);
 let headPhotoLoadToken = 0;
@@ -2840,19 +2842,19 @@ const generatePDFText = async() => {
         { text: f.livingAddress, span: 20, align: 'center' }
     ]);
 
-    // Section 2
-    drawSectionHeader('Work Experience', '工作经历（从最近服务单位倒叙至以前单位的方式填写）');
+    // Section 2（无工作经历数据时整段不生成）
+    if (hasWorkExperience.value) {
+        drawSectionHeader('Work Experience', '工作经历（从最近服务单位倒叙至以前单位的方式填写）');
 
-    // Header
-    drawRow([
-        { text: 'Start/End Date\n起止年月', span: 4, align: 'center' },
-        { text: 'Company Name\n公司名称', span: 7, align: 'center' },
-        { text: 'Position\n担任职务', span: 7, align: 'center' },
-        { text: 'Demission Reason\n离职原因', span: 6, align: 'center' }
-    ]);
+        // Header
+        drawRow([
+            { text: 'Start/End Date\n起止年月', span: 4, align: 'center' },
+            { text: 'Company Name\n公司名称', span: 7, align: 'center' },
+            { text: 'Position\n担任职务', span: 7, align: 'center' },
+            { text: 'Demission Reason\n离职原因', span: 6, align: 'center' }
+        ]);
 
-    // Data
-    if (f.offerOutsourceWorks && f.offerOutsourceWorks.length) {
+        // Data
         f.offerOutsourceWorks.forEach(item => {
             const dateStr = `${item.startDate} - ${item.endDate == '-1' ? '至今' : item.endDate}`;
             drawRow([
@@ -2862,9 +2864,6 @@ const generatePDFText = async() => {
                 { text: item.demissionReason, span: 6, align: 'center' }
             ]);
         });
-    } else {
-         // Empty row
-         drawRow([{ text: '', span: 4 }, { text: '', span: 7 }, { text: '', span: 7 }, { text: '', span: 6 }]);
     }
     if (f.offerOutsourceFamilies && f.offerOutsourceFamilies.length &&  f.jobType == '全职') {
       // Section 3

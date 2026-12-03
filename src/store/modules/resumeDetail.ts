@@ -693,6 +693,14 @@ export const useResumeDetailStore = defineStore('app-Resume', {
       formData.append('resumeId', this.resumeId);
       formData.append('pid', this.handleResumePid);
       formData.append('isHide', '1');
+      // 重复推荐申诉判定留痕（零新增维度参数）：规则/声明/人工勾选/判定快照在此落库；
+      // 快照内已冻结原推荐 source 片段，目标 line、目标企顾、原推荐 from* 等维度由后端
+      // 按 POSITION_ID / CONFLICT_ID / RECRUIT_ID / COUNSELOR 联查，无需额外入参。
+      // 旧后端未建列时会静默丢弃，不影响原有字段。
+      formData.append('appealRuleId', data.appealRuleId || '');
+      formData.append('appealDeclare', data.appealDeclare || '');
+      formData.append('manualConfirms', data.manualConfirms || '');
+      formData.append('appealSnapshot', data.appealSnapshot || '');
       formData.append('file', data.file ? data.file.originFileObj : '');
       formData.append('file2', data.file2 ? data.file2.originFileObj : '');
       const res = await fetchApi.addCandidateRecommendAppeal(formData);
@@ -700,6 +708,29 @@ export const useResumeDetailStore = defineStore('app-Resume', {
         this.queryRecommendCandidatePosition(this.recommendCandidatePositionSearch);
         this.queryRecommendByMappingId();
       }
+      return res;
+    },
+    /**
+     * 查询重复推荐申诉判定上下文（只读）
+     * 后端只返回原始字段，四条制度的判定由前端 appealJudge 完成
+     * @returns
+     */
+    async queryRecommendAppealContext(data) {
+      const formData = new FormData();
+      formData.append('id', data.id || '');
+      formData.append('bId', data.bId || '');
+      formData.append('mId', data.mId || '');
+      formData.append('city', data.city || '');
+      formData.append('positionsId', data.positionsId || '');
+      formData.append('counselor', data.counselor || '');
+      formData.append('counselorId', data.counselorId || '');
+      formData.append('recruitId', data.recruitId || '');
+      formData.append('companyName', data.companyName || '');
+      formData.append('conflictId', data.conflictId || '');
+      formData.append('cId', data.cId || '');
+      formData.append('rid', data.rid || '');
+      formData.append('SystemRecruitId', loginVueUser.loginId);
+      const res = await fetchApi.queryRecommendAppealContext(formData);
       return res;
     },
     /**

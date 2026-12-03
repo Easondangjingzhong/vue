@@ -704,6 +704,14 @@
   });
   watch(candidatePositionFlag, () => {
     if (candidatePositionFlag.value) {
+      /* 城市为空时默认选中简历现居城市，并补进下拉选项避免只显示裸值 */
+      if (!formState.value.city) {
+        const currentCity = String(resumeDetail.value?.resume?.currentCity || '').trim();
+        if (currentCity) {
+          formState.value.city = currentCity;
+          ensureCityOption(currentCity);
+        }
+      }
       handlePagination();
     }
   });
@@ -1157,16 +1165,22 @@ onBeforeUnmount(() => {
  const optionsMarkId = ref<SelectProps['options']>([]);
   
  const optionsCity = ref<SelectProps['options']>([]);
-  
+ 
+ /* 默认选中的简历现居城市可能不在当前城市列表里，先补进选项 */
+ function ensureCityOption(city: string) {
+   if (!city || optionsCity.value?.some((item) => item.value === city)) return;
+   optionsCity.value = [...(optionsCity.value || []), { value: city }];
+ }
+ 
   const handleSearchFormState = () => {
     resumeDetailStore.searchFormState(formState.value).then(res => {
       const positionListSearch= res.info.positionList;
       const brandListSearch= res.info.brandList;
       const markIdListSearch= res.info.markList;
       const cityListSearch= res.info.cityList;
-      if (!optionsCity.value || optionsCity.value.length == 0) {
-        optionsCity.value = cityListSearch.map(item => ({value: item.city}))
-      }
+      optionsCity.value = cityListSearch.map(item => ({value: item.city}))
+      /* 接口返回的城市列表可能不含简历现居城市，补回选项保证默认选中城市能正常展示 */
+      if (formState.value.city) ensureCityOption(formState.value.city);
       optionsPositions.value = positionListSearch.map(item => ({value: item.positionId,label: item.positionName}));
       optionsBrand.value = brandListSearch.map(item => ({value: item.bId,label: item.brandName}));
       optionsMarkId.value = markIdListSearch.map(item => ({value: item.mId,label: item.markName}));

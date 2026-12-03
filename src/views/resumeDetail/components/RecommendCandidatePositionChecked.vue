@@ -1,6 +1,6 @@
 <template>
   <a-drawer
-    v-model:open="recommendFlag"
+    :open="drawerVisible"
     title="推荐提示"
     :maskClosable="false"
     :keyboard="false"
@@ -96,7 +96,7 @@
                 <span style="padding-left: 5px; display: block"> {{ description }} </span>
               </a-col>
             </a-row>
-            <a-row :gutter="24" class="resume_row" style="margin-top: 10px" v-if="loginVueUser.loginId == '444' || loginVueUser.loginId == '448'">
+            <a-row :gutter="24" class="resume_row" style="margin-top: 10px" v-if="false">
               <a-col :span="24" class="resume_col">
                 <h4 class="resume_h4"> 推荐顾问: </h4>
                 <a-radio-group
@@ -201,7 +201,9 @@
               </a-col>
             </a-row>
           </div>
-          <div class="resume_row_div" v-if="repeatFlag == 2 || repeatFlag == 20">
+          <!-- 旧申诉理由区：已由 RecommendAppealReason 接管，代码保留回滚。
+               块内含 HTML 注释，整体再注释会提前闭合，因此用 v-if="false" 停用 -->
+          <div class="resume_row_div" v-if="false">
             <a-row :gutter="24" class="resume_row" v-if="repeatFlag == 2 || repeatFlag == 20" style="margin-top: 10px">
               <a-col :span="24" class="resume_col">
                 <h4 class="resume_h4">
@@ -343,6 +345,66 @@
               </a-col>
             </a-row>
           </div>
+          <!-- 重复推荐申诉：按四条制度自动判定（旧申诉理由区已停用，代码保留） -->
+          <RecommendAppealReason
+            v-if="repeatFlag == 2 || repeatFlag == 20"
+            ref="appealReasonRef"
+            v-model:open="appealVisible"
+            :context="appealContext"
+            :loading="appealContextLoading"
+            :error="appealContextError"
+            :repeat-flag="repeatFlag"
+            @confirm="handleAppealConfirmed"
+            @cancel="handleColsePosition"
+          />
+          <!-- 弹框关闭后留一个入口，避免顾问关掉判定面板就找不到申诉理由 -->
+          <div
+            v-if="(repeatFlag == 2 || repeatFlag == 20) && !appealVisible"
+            class="resume_row_div"
+          >
+            <a-row :gutter="24" class="resume_row">
+              <a-col :span="24" class="resume_col appeal-entry">
+                <h4 class="resume_h4"> 申诉理由 </h4>
+                <a-button type="primary" ghost @click="appealVisible = true"
+                  >打开重复推荐申诉判定</a-button
+                >
+              </a-col>
+            </a-row>
+          </div>
+          <!-- 申诉提交入口：简历预览未就绪时才在这里独立渲染，加载中先不露面，避免按钮与简历区脱节 -->
+          <div
+            v-if="
+              (repeatFlag == 2 || repeatFlag == 20 || repeatFlag == 22) &&
+              !resumeRecommendUploadFlag &&
+              !previewLoading
+            "
+            class="resume_row_div"
+          >
+            <a-row :gutter="24" class="resume_row">
+              <a-col :span="24" class="resume_col_btn">
+                <a-button
+                  type="primary"
+                  ghost
+                  size="large"
+                  :loading="isloading"
+                  @click="handleRecommendConfirmAppeal"
+                >
+                  简历准确无误，发起申诉
+                </a-button>
+              </a-col>
+            </a-row>
+          </div>
+          <div
+            v-else-if="(repeatFlag == 2 || repeatFlag == 20 || repeatFlag == 22) && previewLoading"
+            class="resume_row_div"
+          >
+            <a-row :gutter="24" class="resume_row">
+              <a-col :span="24" class="resume_col_btn appeal-loading-hint">
+                <a-spin size="small" />
+                <span>简历预览加载中，完成后在右侧底部提交申诉</span>
+              </a-col>
+            </a-row>
+          </div>
         </div>
         <div class="content-container-pdf">
           <div class="resume_row_div fixed-warning">
@@ -378,6 +440,12 @@
       </div>
     </a-spin>
   </a-drawer>
+  <!-- 查重/预检阶段推荐抽屉保持关闭，用全局 loading 给出反馈 -->
+  <Teleport to="body">
+    <div v-if="prechecking" class="recommend-prechecking">
+      <a-spin size="large" />
+    </div>
+  </Teleport>
 </template>
 <script setup lang="ts">
   import { storeToRefs } from 'pinia';
@@ -387,6 +455,9 @@
   import { formatToDateMinute } from '/@/utils/dateUtil';
   import type { UploadProps } from 'ant-design-vue';
   import ResumeRecommendUpload from './ResumeRecommendUpload.vue';
+  import RecommendAppealReason from './recommendAppeal/index.vue';
+  import { buildMockAppealContext } from './recommendAppeal/mockAppealContext';
+  import type { AppealContext, AppealPayload } from './recommendAppeal/types';
   import { useResumeDetailStore } from '/@/store/modules/resumeDetail';
   const drawerWidth = ref(window.innerWidth * 1);
 const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: '' } = JSON.parse(
@@ -450,6 +521,9 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
   const isloading = ref(false);
   const isVideo = ref(false);
   const spinning = ref(true);
+  // 推荐抽屉的开合由查重结果决定：查重前不打开，避免先闪出空白页面
+  const drawerVisible = ref(false);
+  const prechecking = ref(false);
   const videoFile = ref<UploadProps['fileList']>([]);
   const excelFile = ref<UploadProps['fileList']>([]);
   const handleChangeFileUpload = (file) => {
@@ -473,6 +547,19 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
     return false;
   };
   const repeatFlag = ref(0); //查重结果 0 查重中 1查重通过 2查重重复
+  // 重复推荐申诉判定：组件实例与上下文状态
+  type AppealReasonExposed = {
+    requestSubmit: () => 'ok' | 'confirm' | 'blocked' | 'empty';
+    buildPayload: () => AppealPayload | null;
+    reset: () => void;
+    resetConfirm: () => void;
+  };
+  const appealReasonRef = ref<AppealReasonExposed | null>(null);
+  // 全屏申诉弹框显隐：关闭后由抽屉内的「打开重复推荐申诉判定」重新唤起
+  const appealVisible = ref(false);
+  const appealContext = ref<AppealContext | null>(null);
+  const appealContextLoading = ref(false);
+  const appealContextError = ref('');
   const columns = ref([
     {
       title: '姓名',
@@ -661,9 +748,24 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
   const templateType = ref('');
   const screenWidth = Math.round(window.screen.width * window.devicePixelRatio);
   const recommendPersonTemp20 = ref({});
+  // 推荐请求序号：抽屉关闭或切换职位后，丢弃在途的简历预览回填
+  const requestSeq = ref(0);
+  const previewLoading = ref(false);
+  // 关闭信号（含父级或其他地方置 false）时同步收起抽屉与预检 loading
+  watch(recommendFlag, (value) => {
+    if (!value) {
+      drawerVisible.value = false;
+      prechecking.value = false;
+    }
+  });
   watch(
     () => recommendPerson.value,
     () => {
+      requestSeq.value += 1;
+      previewLoading.value = false;
+      // 查重结果出来前先不展示抽屉，只转圈
+      drawerVisible.value = false;
+      prechecking.value = true;
       dataSource.value = [
         {
           userName: props.userName,
@@ -677,6 +779,13 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
         },
       ];
       resumeDetailStore.queryCandidatePositionRequest(recommendPerson.value?.id).then((res) => {
+        if (!res || res.code != 1 || !res.info) {
+          // 拿不到职位推荐要求就没有可展示或可提交的内容，直接收尾
+          prechecking.value = false;
+          message.error((res && res.info) || '职位推荐要求加载失败，请重试');
+          handleColsePosition();
+          return;
+        }
         if (res.code == 1) {
           if (res.info) {
             recommendPersonTemp20.value = {
@@ -700,6 +809,8 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
             templateType.value = res.info.template;
             let resumeLanguage = res.info.resumeLanguage;
             if (resumeLanguage == 'C' && resumeTypeEnglish.value == '1') {
+              // 语言不一致属于阻断，先收掉预检 loading 再弹提示
+              prechecking.value = false;
               message.success({
     icon: () => null, // 隐藏默认图标
     content: () => h('div', [
@@ -762,6 +873,7 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
               return;
             }
             if (resumeLanguage == 'E' && resumeTypeEnglish.value != '1') {
+              prechecking.value = false;
               message.success({
     icon: () => null, // 隐藏默认图标
     content: () => h('div', [
@@ -823,28 +935,124 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
               });
                 return;
             }
-            //handleCheckCandidateRecommendRepeat();
-            resumeDetailStore
-              .queryResumeByResumeId(
-                templateType.value,
-                screenWidth,
-                recommendPerson.value?.id,
-                recommendPerson.value?.bId,
-              )
-              .then((res) => {
-                if (res.code == 1) {
-                  if (repeatRecommendFlag.value) {
-                    handleCheckCandidateRecommendRepeat();
-                  } else {
-                    spinning.value = false;
-                  }
-                }
-              });
+            // 先查重：只依赖职位行与 mappingId，不必等简历预览（PDF/Word）生成
+            if (repeatRecommendFlag.value) {
+              handleCheckCandidateRecommendRepeat();
+            } else {
+              // 重新推荐不做查重，直接展示抽屉并加载简历预览供提交使用
+              prechecking.value = false;
+              drawerVisible.value = true;
+              loadResumePreview();
+            }
           }
         }
       });
     },
   );
+  /**
+   * 拉取重复推荐申诉判定上下文（只读接口，判定在前端完成）。
+   * 接口异常时：生产环境只报错，开发环境回退本地数据便于联调。
+   */
+  const fetchAppealContext = async () => {
+    const person: any =
+      repeatFlag.value == 20 ? recommendPersonTemp20.value : recommendPerson.value;
+    appealVisible.value = true;
+    appealContextLoading.value = true;
+    appealContextError.value = '';
+    try {
+      const res = await resumeDetailStore.queryRecommendAppealContext({
+        id: person?.id,
+        bId: person?.bId,
+        mId: person?.mId,
+        city: person?.city,
+        positionsId: person?.positionsId,
+        counselor: person?.counselor,
+        counselorId: person?.counselorId,
+        recruitId: person?.recruitId,
+        companyName: person?.companyName,
+        conflictId: conflictId.value,
+        // 推荐职位列表入口的行对象不带 cId，统一回退到 store 的 mappingId（query-cId-byResumeId 写入）
+        cId: recommendPerson.value?.cId || resumeDetailStore.mappingId,
+        rid: recommendPerson.value?.rid,
+      });
+      if (res && res.code == 1 && res.info) {
+        appealContext.value = res.info as AppealContext;
+        return;
+      }
+      if (!import.meta.env.DEV) {
+        appealContextError.value = (res && res.info) || '判定数据加载失败，请关闭后重试';
+        return;
+      }
+      appealContext.value = buildMockAppealContext({
+        positionId: person?.positionsId,
+        positionName: person?.jobTitle,
+        brandId: person?.bId,
+        brandName: person?.brand,
+        cityId: person?.city,
+        cityName: person?.city,
+        companyId: person?.mId,
+        companyName: person?.companyName,
+        counselor: person?.counselor,
+        counselorId: person?.counselorId,
+        applicantId: loginVueUser?.loginId,
+        applicantName: loginVueUser?.loginName,
+        candidateId: recommendPerson.value?.cId,
+        candidateName: props.userName,
+      });
+    } catch (e) {
+      appealContextError.value = '判定数据加载失败，请关闭后重试';
+    } finally {
+      appealContextLoading.value = false;
+    }
+  };
+  /**
+   * 加载简历预览（PDF/Word）。查重通过或重新推荐时才需要，
+   * 重复/限制场景不再白跑一次预览生成。
+   */
+  const loadResumePreview = () => {
+    const seq = ++requestSeq.value;
+    previewLoading.value = true;
+    spinning.value = true;
+    resumeDetailStore
+      .queryResumeByResumeId(
+        templateType.value,
+        screenWidth,
+        recommendPerson.value?.id,
+        recommendPerson.value?.bId,
+      )
+      .then((res) => {
+        if (seq !== requestSeq.value) {
+          // 过期响应：清掉 store 里被顺手写入的预览标记，避免下次打开残留
+          resumeDetailStore.$patch({
+            resumeRecommendUploadFlag: false,
+            resumeRecommendUploadData: {},
+          });
+          return;
+        }
+        if (!res || res.code != 1) {
+          message.error(res?.info || '简历预览加载失败，请重试');
+        }
+      })
+      .catch(() => {
+        if (seq === requestSeq.value) {
+          message.error('简历预览加载失败，请重试');
+        }
+      })
+      .finally(() => {
+        if (seq === requestSeq.value) {
+          previewLoading.value = false;
+          spinning.value = false;
+        }
+      });
+  };
+  /**
+   * 申诉场景默认不加载简历预览，顾问点「确认开放」后再按需拉取，
+   * 保证提交前仍能看到简历（开放/隐藏仍可在预览区调整）。
+   */
+  const handleAppealConfirmed = () => {
+    if (resumeRecommendUploadFlag.value || previewLoading.value) return;
+    loadResumePreview();
+  };
   const handleCheckCandidateRecommendRepeat = () => {
     spinning.value = true;
     resumeDetailStore
@@ -853,10 +1061,33 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
         recommendId: mappingId.value,
       })
       .then((data) => {
-        spinning.value = false;
+        if (!data) {
+          // 接口异常时拦截器不 reject，这里兜底避免读属性抛错
+          prechecking.value = false;
+          message.error('推荐资格校验失败，请重试');
+          return;
+        }
         if (data.code == 1) {
           repeatFlag.value = 1;
-        } else if (data.code == 2) {
+          // 查重通过：直接展示推荐页，简历预览在抽屉内继续转圈加载
+          prechecking.value = false;
+          drawerVisible.value = true;
+          loadResumePreview();
+          return;
+        }
+        spinning.value = false;
+        prechecking.value = false;
+        // 2/16/17/20/22 都有可展示内容，直接打开抽屉对应区域
+        if (
+          data.code == 2 ||
+          data.code == 16 ||
+          data.code == 17 ||
+          data.code == 20 ||
+          data.code == 22
+        ) {
+          drawerVisible.value = true;
+        }
+        if (data.code == 2) {
           repeatFlag.value = 2;
           conflictId.value = data.info.conflictId;
           dataSourceRecommend.value = [
@@ -871,6 +1102,7 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
               endTime: data.info.endTime ? formatToDateMinute(data.info.endTime) : '',
             },
           ];
+          fetchAppealContext();
         } else if (data.code == 17) {
           repeatFlag.value = 2;
           if (data.info && data.info.length > 0) {
@@ -889,6 +1121,7 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
                   : '',
               },
             ];
+            fetchAppealContext();
           }
         } else if (data.code == 16) {
           repeatFlag.value = 16;
@@ -919,23 +1152,40 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
           conflictRemark.value = `此公司在职人员推荐受到限制，需上报直属Leader沟通评估，直属Leader同意后方可提交申诉，<br/>
             并注明：此次推荐本人可掌控投诉风险，且直属 Leader(${data.info})已做评估审核，同意此次推荐;`;
           conflictId.value = '';
+          // 客户限制场景没有申诉判定面板，直接加载简历预览供顾问核对
+          loadResumePreview();
         } else {
           message.error(data.info);
           handleColsePosition();
         }
       })
+      .catch(() => {
+        if (!previewLoading.value) {
+          spinning.value = false;
+        }
+        message.error('查重失败，请重试');
+      })
       .finally(() => {
-        spinning.value = false;
+        // 查重通过时 loading 交给简历预览收尾，这里不能提前关掉
+        if (!previewLoading.value) {
+          spinning.value = false;
+        }
       });
   };
   const handleColsePosition = () => {
+    // 作废在途的简历预览请求，避免关闭抽屉后仍回填 store
+    requestSeq.value += 1;
+    previewLoading.value = false;
+    prechecking.value = false;
+    drawerVisible.value = false;
     resumeDetailStore.$patch({
       recommendFlag: false,
       resumeRecommendUploadFlag: false,
       resumeRecommendShowFlag: false,
     });
     isloading.value = false;
-    //spinning.value = true;
+    // 复位为初始态：下次打开抽屉时先显示 loading，避免短暂渲染空内容
+    spinning.value = true;
     repeatFlag.value = 0;
     template.value = '';
     description.value = '';
@@ -949,6 +1199,11 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
     recommendConfirmReason.value = '';
     recommendConfirmReasonOther.value = '';
     recommendConfirmReasonFlag.value = false;
+    appealReasonRef.value?.reset?.();
+    appealVisible.value = false;
+    appealContext.value = null;
+    appealContextError.value = '';
+    appealContextLoading.value = false;
   };
 
   const recommendConfirmReasonObjDetails = ref({
@@ -998,8 +1253,12 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
     message.warning('请先选择Leader评估');
   };
   const handleRecommendConfirmAppeal = () => {
+    // 重复推荐 / 重复申诉：理由选择与责任口径由新判定组件接管，旧单选不再校验
+    const useNewAppeal = repeatFlag.value == 2 || repeatFlag.value == 20;
+    let appealPayload: AppealPayload | null = null;
     // 申诉功能
     if (
+      !useNewAppeal &&
       repeatFlag.value != 22 &&
       (!recommendConfirmReason.value ||
         (recommendConfirmReason.value == '5' && !recommendConfirmReasonOther.value))
@@ -1034,19 +1293,31 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
       excelFile.value = [];
       return;
     }
+    // 新判定组件卡关：未选可申诉理由或未确认责任口径时，不进入提交
+    if (useNewAppeal) {
+      if (!appealReasonRef.value) {
+        message.warning('申诉判定组件未就绪，请稍后重试');
+        return;
+      }
+      const state = appealReasonRef.value.requestSubmit();
+      if (state !== 'ok') return;
+      appealPayload = appealReasonRef.value.buildPayload();
+      if (!appealPayload) {
+        message.warning('申诉信息不完整，请重新选择申诉理由');
+        return;
+      }
+    }
     let appealRemark = '';
     let appealType = '重复推荐';
-    if (repeatFlag.value != 22 && repeatFlag.value != 20) {
+    if (useNewAppeal && appealPayload) {
+      // 申诉原因 = 所选规则的制度原文 + 声明语（如「我的申诉满足以上第1条内容…」）
+      appealRemark = appealPayload.remark;
+      appealType = appealPayload.appealType;
+    } else if (repeatFlag.value != 22) {
       appealRemark =
         recommendConfirmReason.value == '5'
           ? recommendConfirmReasonOther.value
           : recommendConfirmReasonObjDetailsTemp.value[recommendConfirmReason.value];
-    } else if (repeatFlag.value == 20) {
-      appealRemark =
-        recommendConfirmReason.value == '5'
-          ? recommendConfirmReasonOther.value
-          : recommendConfirmReasonObjDetailsTemp.value[recommendConfirmReason.value];
-      appealType = '重复申诉';
     } else {
       appealRemark = conflictRemarkShow.value;
       appealType = '客户限制';
@@ -1074,6 +1345,11 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
       appealType: appealType,
       recruitId: recommendPerson.value?.recruitId,
       appealRemark: appealRemark,
+      // 新判定组件产出：旧后端未接收时会静默丢弃，不影响原有字段
+      appealRuleId: appealPayload ? appealPayload.ruleId : '',
+      appealDeclare: appealPayload ? appealPayload.declare : '',
+      manualConfirms: appealPayload ? JSON.stringify(appealPayload.manualConfirms) : '',
+      appealSnapshot: appealPayload ? JSON.stringify(appealPayload.snapshot) : '',
       file: isVideo.value ? videoFile.value[0] : '',
       file2: (isExcelTemp.value == '1') ? excelFile.value[0] : '',
     };
@@ -1102,6 +1378,8 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
         recommendConfirmReasonFlag.value = false;
         supportRecruitId.value = '';
         supportRecruitFlag.value = '2';
+        appealReasonRef.value?.reset?.();
+        appealVisible.value = false;
  message.success({
     icon: () => null, // 隐藏默认图标
     content: () => h('div', [
@@ -1168,8 +1446,10 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
         leaderEvaluateFlag.value = false;
       } else if (res.code == 2) {
         message.error('此候选人已在申诉中未审核');
+        appealReasonRef.value?.resetConfirm?.();
       } else {
         message.error(res.info);
+        appealReasonRef.value?.resetConfirm?.();
       }
       isloading.value = false;
       spinning.value = false;
@@ -1439,6 +1719,7 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
               endTime: res.info.endTime ? formatToDateMinute(res.info.endTime) : '',
             },
           ];
+          fetchAppealContext();
       } else {
         message.error(res.info);
         isloading.value = false;
@@ -1451,6 +1732,30 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
   })
 </script>
 <style lang="less" scoped>
+  /* 查重/预检期间的全局 loading：此时推荐抽屉尚未打开 */
+  .recommend-prechecking {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.65);
+    color: #333;
+    font-size: 14px;
+  }
+  /* 简历预览生成中的占位提示：此时提交按钮跟随预览区，不在左栏独立出现 */
+  .appeal-loading-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    color: #999;
+    font-size: 14px;
+  }
   :deep(.ant-drawer .ant-drawer-content-wrapper) {
     width: 1250px !important;
   }
@@ -1501,6 +1806,11 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
   }
   .resume_col {
     display: flex;
+  }
+  /* 标题与重开入口按钮同排：垂直居中对齐，中间留出间距 */
+  .appeal-entry {
+    align-items: center;
+    gap: 12px;
   }
   .resume_tag {
     margin: 0px;

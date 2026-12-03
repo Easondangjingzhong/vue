@@ -1,0 +1,1247 @@
+/**
+ * 重复推荐申诉组件样式：与原型 index.html 的 saas-* / dialog 样式逐项对齐
+ *
+ * - 设计变量挂在 .norem-appeal-layer 上，不污染全局
+ * - 根类带 norem- 前缀：命中 postcss.config.js 的 selectorBlackList [/ .norem-.* /]，
+ *   本文件所有 px 不被 px2rem 换算，申诉层按原型 px 1:1 渲染，不随 flexible 缩放
+ * - 结构、字号、圆角、间距、颜色均沿用原型值，仅把「页面卡片」改为「全屏弹框」
+ * - 本文件不带 scoped，供 index.vue / AppealRuleCard.vue / AppealSubmitModal.vue 共用
+ */
+.norem-appeal-layer {
+  --surface: #ffffff;
+  --surface-secondary: #faf8f5;
+  --surface-tertiary: #f0ebe4;
+  --text: #1a1a1a;
+  --text-secondary: #4a4a4a;
+  --text-tertiary: #8a8578;
+  --border: #f0ebe4;
+  --border-strong: #e2dbd0;
+  --accent: #b08d57;
+  --accent-hover: #96733d;
+  --accent-soft: #f7f0e2;
+  --accent-ring: rgba(176, 141, 87, 0.26);
+  --success: #5c9a6e;
+  --success-strong: #3f7d53;
+  --success-soft: #eef6f0;
+  --success-ring: rgba(92, 154, 110, 0.24);
+  --warning: #a8792f;
+  --warning-soft: #f9f1e3;
+  --danger: #bf4554;
+  --danger-soft: #fbecef;
+  --info-chip: #f7f0e2;
+  --neutral-chip: #f0ebe4;
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.04);
+  --font-display: 'Noto Serif SC', 'Songti SC', SimSun, serif;
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', 'PingFang SC', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'DM Sans', ui-monospace, 'SF Mono', Consolas, monospace;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  color: var(--text);
+  background: rgba(11, 15, 22, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+
+  * {
+    box-sizing: border-box;
+  }
+
+  ::selection {
+    background: var(--accent-ring);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  button {
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  input {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  .icon {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .icon-sm {
+    width: 14px;
+    height: 14px;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .icon-button {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    color: var(--text-tertiary);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+  }
+  .icon-button:hover {
+    color: var(--text);
+    background: var(--surface-tertiary);
+    border-color: var(--border);
+  }
+}
+
+/* ── 全屏弹框骨架 ───────────────────────── */
+.norem-appeal-layer .saas-modal {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  animation: appeal-rise 0.28s cubic-bezier(0.22, 0.8, 0.28, 1) both;
+}
+
+.norem-appeal-layer .saas-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  min-height: 56px;
+  padding: 0 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.norem-appeal-layer .saas-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.norem-appeal-layer .saas-modal-title::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 4px;
+  height: 17px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-hover));
+}
+.norem-appeal-layer .saas-modal-title strong {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.norem-appeal-layer .saas-head-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.norem-appeal-layer .saas-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-ring);
+}
+.norem-appeal-layer .saas-demo-tag {
+  padding: 2px 8px;
+  color: var(--warning);
+  background: var(--warning-soft);
+  border: 1px solid rgba(168, 121, 47, 0.24);
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.norem-appeal-layer .saas-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.norem-appeal-layer .saas-left {
+  width: min(1160px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 18px 0 26px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.norem-appeal-layer .saas-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 0 0 auto;
+  min-height: 64px;
+  padding: 12px 24px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -8px 20px rgba(72, 54, 22, 0.06);
+}
+.norem-appeal-layer .saas-footer-status {
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.norem-appeal-layer .saas-footer-status strong {
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+.norem-appeal-layer .saas-footer-actions {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.norem-appeal-layer .saas-button {
+  min-height: 38px;
+  padding: 0 20px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.norem-appeal-layer .saas-button.secondary {
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+.norem-appeal-layer .saas-button.secondary:hover {
+  background: var(--surface-secondary);
+  border-color: var(--accent);
+  color: var(--text);
+}
+.norem-appeal-layer .saas-button.primary {
+  color: #faf6ef;
+  background: var(--accent-hover);
+  border: 1px solid var(--accent-hover);
+}
+.norem-appeal-layer .saas-button.primary:hover:not(:disabled) {
+  background: #7d5f31;
+  border-color: #7d5f31;
+}
+.norem-appeal-layer .saas-button.primary:disabled {
+  color: var(--text-tertiary);
+  background: var(--surface-tertiary);
+  border-color: var(--border);
+}
+
+/* ── 本次 / 原推荐对比 ─────────────────── */
+.norem-appeal-layer .saas-case {
+  display: grid;
+  gap: 10px;
+}
+.norem-appeal-layer .saas-case-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.norem-appeal-layer .saas-case-id {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.norem-appeal-layer .saas-case-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 9px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+}
+.norem-appeal-layer .saas-case-en {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.norem-appeal-layer .saas-case-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 7px;
+  margin-top: 4px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.norem-appeal-layer .saas-case-sep {
+  color: var(--border-strong);
+}
+.norem-appeal-layer .saas-case-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 6px 13px;
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.norem-appeal-layer .saas-case-toggle:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.norem-appeal-layer .saas-case-toggle .icon {
+  transition: transform 0.2s cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+.norem-appeal-layer .saas-case-toggle.is-open .icon {
+  transform: rotate(90deg);
+}
+.norem-appeal-layer .saas-case-diff {
+  margin-left: 7px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-tertiary);
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.norem-appeal-layer .saas-case-diff.is-same {
+  color: var(--success-strong);
+}
+.norem-appeal-layer .saas-case-detail {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.norem-appeal-layer .saas-compare {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.norem-appeal-layer .saas-compare th,
+.norem-appeal-layer .saas-compare td {
+  padding: 9px 12px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+.norem-appeal-layer .saas-compare thead th {
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  background: var(--surface-secondary);
+  border-bottom: 1px solid var(--border-strong);
+}
+.norem-appeal-layer .saas-compare tbody th {
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.norem-appeal-layer .saas-compare tbody tr:first-child th,
+.norem-appeal-layer .saas-compare tbody tr:first-child td {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+.norem-appeal-layer .saas-compare td {
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.norem-appeal-layer .saas-compare td.num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.norem-appeal-layer .saas-compare tbody tr:last-child th,
+.norem-appeal-layer .saas-compare tbody tr:last-child td {
+  border-bottom: 0;
+}
+.norem-appeal-layer .saas-compare td.is-diff {
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+.norem-appeal-layer .saas-compare tbody tr:last-child td.is-diff {
+  background: var(--accent-soft);
+}
+
+/* ── 申诉理由区 ─────────────────────────── */
+.norem-appeal-layer .saas-section {
+  margin: 0;
+}
+.norem-appeal-layer .saas-appeal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+.norem-appeal-layer .saas-section-title {
+  position: relative;
+  margin: 0;
+  padding-bottom: 7px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid var(--accent);
+}
+.norem-appeal-layer .saas-auto-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  color: var(--text-secondary);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.norem-appeal-layer .saas-auto-summary .icon {
+  color: var(--text-tertiary);
+}
+.norem-appeal-layer .saas-auto-summary.eligible {
+  color: var(--success-strong);
+  background: var(--success-soft);
+  border-color: rgba(92, 154, 110, 0.3);
+}
+.norem-appeal-layer .saas-auto-summary.eligible .icon {
+  color: var(--success);
+}
+.norem-appeal-layer .saas-auto-summary.pending {
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: rgba(168, 121, 47, 0.3);
+}
+.norem-appeal-layer .saas-auto-summary.pending .icon {
+  color: var(--warning);
+}
+.norem-appeal-layer .saas-auto-summary.blocked {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: rgba(191, 69, 84, 0.3);
+}
+.norem-appeal-layer .saas-auto-summary.blocked .icon {
+  color: var(--danger);
+}
+
+.norem-appeal-layer .saas-appeal-tip {
+  margin: 0 0 12px;
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.norem-appeal-layer .global-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 12px;
+  padding: 11px 13px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid rgba(191, 69, 84, 0.26);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.norem-appeal-layer .saas-scope {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 12px;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+.norem-appeal-layer .saas-scope-item {
+  padding: 10px 13px;
+  border-left: 1px solid var(--border);
+}
+.norem-appeal-layer .saas-scope-item:first-child {
+  border-left: 0;
+}
+.norem-appeal-layer .saas-scope-item b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11.5px;
+  font-weight: 640;
+  letter-spacing: 0.04em;
+}
+.norem-appeal-layer .saas-scope-item p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.norem-appeal-layer .saas-scope-item.is-auto b {
+  color: var(--success-strong);
+}
+.norem-appeal-layer .saas-scope-item.is-manual b {
+  color: var(--warning);
+}
+.norem-appeal-layer .saas-scope-item.is-risk b {
+  color: var(--danger);
+}
+.norem-appeal-layer .saas-scope-item.is-risk p {
+  color: var(--text);
+}
+
+/* ── 规则卡片 ───────────────────────────── */
+.norem-appeal-layer .saas-reason-list {
+  display: grid;
+  gap: 12px;
+}
+.norem-appeal-layer .saas-reason {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(72, 54, 22, 0.05);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  animation: appeal-rise 0.3s cubic-bezier(0.22, 0.8, 0.28, 1) both;
+}
+.norem-appeal-layer .saas-reason::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--border-strong);
+}
+.norem-appeal-layer .saas-reason.is-eligible {
+  cursor: pointer;
+}
+.norem-appeal-layer .saas-reason.is-eligible::before {
+  background: var(--success);
+}
+.norem-appeal-layer .saas-reason.is-pending::before,
+.norem-appeal-layer .saas-reason.is-manual::before {
+  background: var(--warning);
+}
+.norem-appeal-layer .saas-reason.is-eligible:hover {
+  border-color: rgba(176, 141, 87, 0.55);
+  box-shadow: 0 6px 18px rgba(72, 54, 22, 0.09);
+}
+.norem-appeal-layer .saas-reason.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(176, 141, 87, 0.4);
+}
+.norem-appeal-layer .saas-reason.is-selected::before {
+  background: var(--accent);
+}
+.norem-appeal-layer .saas-reason.is-blocked .saas-check-copy strong {
+  color: var(--text-secondary);
+}
+
+.norem-appeal-layer .saas-rule-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 16px;
+  color: var(--text-secondary);
+  background: var(--surface-secondary);
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.65;
+}
+.norem-appeal-layer .saas-reason.is-selected .saas-rule-lead {
+  color: var(--text);
+  background: var(--accent-soft);
+  border-bottom-color: rgba(176, 141, 87, 0.3);
+}
+.norem-appeal-layer .saas-rule-lead-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.norem-appeal-layer .saas-rule-no {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+  border: 1px solid rgba(176, 141, 87, 0.22);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.norem-appeal-layer .saas-rule-tag {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.norem-appeal-layer .saas-rule-tag.ok {
+  color: var(--success-strong);
+  background: var(--success-soft);
+  border-color: rgba(92, 154, 110, 0.24);
+}
+.norem-appeal-layer .saas-rule-tag.warn {
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: rgba(168, 121, 47, 0.24);
+}
+.norem-appeal-layer .saas-rule-tag.off {
+  color: var(--text-tertiary);
+  background: var(--surface-secondary);
+  border-color: var(--border-strong);
+}
+
+.norem-appeal-layer .saas-checks {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.norem-appeal-layer .saas-checks li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.norem-appeal-layer .saas-checks li:last-child {
+  border-bottom: 0;
+}
+.norem-appeal-layer .saas-check-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 2px;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.norem-appeal-layer .saas-check-index::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+.norem-appeal-layer .saas-checks li.met .saas-check-index::before {
+  background: var(--success);
+}
+.norem-appeal-layer .saas-checks li.wait .saas-check-index::before {
+  background: var(--accent);
+}
+.norem-appeal-layer .saas-checks li.unmet .saas-check-index::before {
+  background: var(--danger);
+  opacity: 0.45;
+}
+.norem-appeal-layer .saas-check-copy strong {
+  display: block;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.norem-appeal-layer .saas-checks li em {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-tertiary);
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.norem-appeal-layer .saas-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 5px;
+}
+.norem-appeal-layer .saas-fact {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0;
+  font-size: 11.5px;
+  line-height: 1.75;
+}
+.norem-appeal-layer .saas-fact i {
+  color: var(--text-tertiary);
+  font-style: normal;
+}
+.norem-appeal-layer .saas-fact b {
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.norem-appeal-layer .saas-item-case {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin-top: 6px;
+}
+.norem-appeal-layer .saas-item-case > b {
+  color: var(--text);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.norem-appeal-layer .saas-item-case .saas-facts {
+  margin-top: 0;
+}
+.norem-appeal-layer .saas-check-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+}
+.norem-appeal-layer .saas-check-result {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.norem-appeal-layer .saas-checks li.met .saas-check-result {
+  color: var(--success-strong);
+}
+.norem-appeal-layer .saas-checks li.wait .saas-check-result {
+  color: var(--warning);
+}
+.norem-appeal-layer .saas-checks li.unmet .saas-check-result {
+  color: var(--danger);
+}
+.norem-appeal-layer .saas-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.norem-appeal-layer .saas-meter-rail {
+  width: 58px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--surface-tertiary);
+  overflow: hidden;
+}
+.norem-appeal-layer .saas-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d9c3a0, var(--accent));
+}
+.norem-appeal-layer .saas-meter-label {
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.norem-appeal-layer .saas-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.norem-appeal-layer .saas-pick:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.norem-appeal-layer .saas-reason.is-selected .saas-pick {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+.norem-appeal-layer .saas-reason-radio {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* R4 人工勾选 */
+/* 勾选提示与选项上下排：提示独占一行，选项逐行左对齐，长文案可换行 */
+.norem-appeal-layer .saas-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 9px 11px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(176, 141, 87, 0.24);
+  border-radius: 10px;
+}
+.norem-appeal-layer .saas-choice > i {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-hover);
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.norem-appeal-layer .saas-choice .icon {
+  color: var(--accent);
+}
+.norem-appeal-layer .saas-choice-opt {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 11px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  line-height: 1.55;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.norem-appeal-layer .saas-choice-opt:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.norem-appeal-layer .saas-choice-opt input {
+  width: 13px;
+  height: 13px;
+  margin: 2px 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+.norem-appeal-layer .saas-choice-opt.is-checked {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+  box-shadow: 0 0 0 1px rgba(176, 141, 87, 0.32);
+}
+.norem-appeal-layer .saas-choice-risk {
+  align-self: stretch;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 3px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(176, 141, 87, 0.34);
+  color: var(--danger);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+.norem-appeal-layer .saas-choice-risk .icon {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--danger);
+}
+
+.norem-appeal-layer .saas-rule-block-reason {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 11px 16px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-top: 1px solid var(--border-strong);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.norem-appeal-layer .saas-rule-block-reason .icon {
+  flex: 0 0 auto;
+  color: var(--danger);
+}
+
+.norem-appeal-layer .saas-rule-declare {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 11px 16px;
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+  border-top: 1px solid var(--border-strong);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.norem-appeal-layer .saas-rule-declare .icon {
+  color: var(--accent);
+}
+
+.norem-appeal-layer .empty-state {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--text-tertiary);
+  background: var(--surface-secondary);
+  border: 1px dashed var(--border-strong);
+  border-radius: 13px;
+  font-size: 14.5px;
+}
+
+/* ── 确认开放申诉弹窗 ───────────────────── */
+.norem-appeal-layer .dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(11, 15, 22, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.norem-appeal-layer .dialog {
+  width: min(600px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  animation: appeal-rise 0.24s cubic-bezier(0.22, 0.8, 0.28, 1) both;
+}
+.norem-appeal-layer .dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.norem-appeal-layer .dialog-head h2 {
+  margin: 0;
+  font-size: 18.5px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+}
+.norem-appeal-layer .dialog-head p {
+  margin: 4px 0 0;
+  color: var(--text-tertiary);
+  font-size: 13.5px;
+}
+.norem-appeal-layer .dialog-body {
+  padding: 18px 20px;
+}
+.norem-appeal-layer .dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--border);
+}
+.norem-appeal-layer .dialog-note {
+  margin-right: auto;
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+}
+.norem-appeal-layer .appeal-hero {
+  padding: 15px 16px;
+  color: var(--text);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.norem-appeal-layer .eyebrow {
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.norem-appeal-layer .appeal-hero strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 16px;
+  font-weight: 640;
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+}
+.norem-appeal-layer .appeal-hero p {
+  margin: 5px 0 0;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.norem-appeal-layer .appeal-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.norem-appeal-layer .appeal-fact {
+  padding: 10px 12px;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.norem-appeal-layer .appeal-fact span {
+  display: block;
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+}
+.norem-appeal-layer .appeal-fact strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.norem-appeal-layer .evidence-box {
+  padding: 13px 15px;
+  background: var(--success-soft);
+  border: 1px solid rgba(92, 154, 110, 0.22);
+  border-radius: 12px;
+}
+.norem-appeal-layer .evidence-box h3 {
+  margin: 0 0 8px;
+  color: var(--success);
+  font-size: 13.5px;
+  font-weight: 640;
+}
+.norem-appeal-layer .evidence-box ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 17px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.norem-appeal-layer .appeal-declare {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0 0;
+  padding: 11px 13px;
+  color: var(--success-strong);
+  background: var(--success-soft);
+  border: 1px solid rgba(92, 154, 110, 0.24);
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.6;
+}
+.norem-appeal-layer .appeal-duty {
+  display: grid;
+  gap: 10px;
+  margin-top: 13px;
+}
+.norem-appeal-layer .appeal-manual {
+  padding: 12px 13px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(176, 141, 87, 0.32);
+  border-radius: 11px;
+}
+.norem-appeal-layer .appeal-manual h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 7px;
+  color: var(--accent-hover);
+  font-size: 13px;
+  font-weight: 640;
+}
+.norem-appeal-layer .appeal-manual h4 .icon {
+  color: var(--accent);
+}
+.norem-appeal-layer .appeal-manual ul {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 9px;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.norem-appeal-layer .appeal-liability {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--danger-soft);
+  border-left: 3px solid var(--danger);
+  border-radius: 0 8px 8px 0;
+  color: var(--danger);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.norem-appeal-layer .appeal-liable-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+.norem-appeal-layer .appeal-liable-check:hover {
+  border-color: var(--accent);
+}
+.norem-appeal-layer .appeal-liable-check.is-checked {
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--accent-ring);
+}
+.norem-appeal-layer .appeal-liable-check input {
+  width: 15px;
+  height: 15px;
+  margin: 1px 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+.norem-appeal-layer .secondary-button,
+.norem-appeal-layer .primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 620;
+  letter-spacing: -0.008em;
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.18s ease, opacity 0.18s ease;
+}
+.norem-appeal-layer .primary-button {
+  color: #fff;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  box-shadow: 0 8px 18px -12px var(--accent-ring);
+}
+.norem-appeal-layer .primary-button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+.norem-appeal-layer .primary-button:disabled {
+  color: var(--text-tertiary);
+  background: var(--surface-tertiary);
+  border-color: var(--border);
+  box-shadow: none;
+  opacity: 0.75;
+}
+.norem-appeal-layer .secondary-button {
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-xs);
+}
+.norem-appeal-layer .secondary-button:hover {
+  color: var(--text);
+  background: var(--surface-secondary);
+  border-color: var(--text-tertiary);
+}
+
+@keyframes appeal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .norem-appeal-layer * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -545,7 +545,7 @@ costDetailForm.value.canBao = "0";
     if(temp.jobType == '兼职') {
       costDetailForm.value.serviceMoney = "0";
     } else if (!costDetailForm.value.serviceMoney && costDetailForm.value.serviceMoney != "0") {
-      if (sheBao.shebaoCompany == "51社保") {
+      if (sheBao.shebaoCompany == "51社保" || sheBao.shebaoCompany == "51社保-天津博瑞" || sheBao.shebaoCompany == "51社保-北京博瑞") {
         //员工薪水=员工实发+个税 发薪服务费计算规则是：（员工实发+个税）*6.77%；
         costDetailForm.value.serviceMoney = (21.25 +(Number(sheBao?.companyTotal || 0) + Number(sheBao?.personTotal || 0) + Number(temp?.salaryAfterTax || 0) + Number(temp?.monthGeshui || 0)) * 0.0077).toFixed(2);
         //三方服务费=21.25+（（  五险一金 + 员工实发+个税）*0.77%)
@@ -707,8 +707,8 @@ const handleZhuanChargeTax = () => {
   const rate = Number(costDetailForm.value.zhuanChargeRate || 0);
   const after = Number(costDetailForm.value.zhuanChargeTax || 0) / (1 + rate);
   costDetailForm.value.zhuanChargeAfter = after.toFixed(2);
-  //税前转换的税金 = 税前转换 * 税率
-  costDetailForm.value.zhuanChargeTaxMoney = (Number(costDetailForm.value.zhuanChargeTax || 0) * rate).toFixed(2);
+  //税前转换的税金 = 税后转换 * 税率
+  costDetailForm.value.zhuanChargeTaxMoney = (Number(costDetailForm.value.zhuanChargeAfter || 0) * rate).toFixed(2);
   const rateNum = Number(costDetailForm.value.manageChargeRate || 0);
   //总收费 = 总营收费 + 税前转换
   costDetailForm.value.totalCharge = (Number(costDetailForm.value.moneyCahrgeTax || 0) + Number(costDetailForm.value.zhuanChargeTax || 0) + Number(costDetailForm.value.totalChargeCha || 0)).toFixed(2);
@@ -836,7 +836,7 @@ const calcCost = () => {
     const recommend2Rate = temp.recommend2RecruitId ? 0.125 : 0.25;
     let calcConfig = [
       { type: '1', isMain: '1', rate1: 0, rate1_out: 0, rate2: recommend2Rate, offerNum: 0 },
-      { type: '1', isMain: '2', rate1: 0, rate1_out: 0, rate2: 0.125, offerNum: 0 },
+      { type: '1', isMain: '3', rate1: 0, rate1_out: 0, rate2: 0.125, offerNum: 0 },
       { type: '2', isMain: '1', rate1: 0.3, rate1_out: 0.3, rate2: 0.25, offerNum: 0 },
       { type: '3', isMain: '1', rate1: 0.4, rate1_out: 0.4, rate2: 0.25, offerNum: 0 },
       { type: '4', isMain: '1', rate1: 0.3, rate1_out: 0.3, rate2: 0.25, offerNum: 0 }
@@ -844,7 +844,7 @@ const calcCost = () => {
     if (temp.discover2RecruitId) {
       calcConfig = [
       { type: '1', isMain: '1', rate1: 0, rate1_out: 0, rate2: recommend2Rate, offerNum: 0 },
-      { type: '1', isMain: '2', rate1: 0, rate1_out: 0, rate2: 0.125, offerNum: 0 },
+      { type: '1', isMain: '3', rate1: 0, rate1_out: 0, rate2: 0.125, offerNum: 0 },
       { type: '2', isMain: '1', rate1: 0.3, rate1_out: 0.3, rate2: 0.25, offerNum: 0 },
       { type: '3', isMain: '1', rate1: 0.4, rate1_out: 0.4, rate2: 0.25, offerNum: 0 },
       { type: '4', isMain: '1', rate1: 0.15, rate1_out: 0.15, rate2: 0.125, offerNum: 0 },
@@ -872,7 +872,7 @@ const calcCost = () => {
     const hasRecommend2 = !!temp.recommend2RecruitId;
     let calcConfig = [
       { type: '1', isMain: '1', rate1: hasRecommend2 ? 0.23 : 0.46, rate1_out: hasRecommend2 ? 0.245 : 0.49, rate2: hasRecommend2 ? 0.125 : 0.25, offerNum: hasRecommend2 ? 0.25 : 0.5 },
-      { type: '1', isMain: '2', rate1: 0.23, rate1_out: 0.245, rate2: 0.125, offerNum: 0.25 },
+      { type: '1', isMain: '3', rate1: 0.23, rate1_out: 0.245, rate2: 0.125, offerNum: 0.25 },
       { type: '2', isMain: '1', rate1: 0.18, rate1_out: 0.17, rate2: 0.25, offerNum: 0.063 },
       { type: '3', isMain: '1', rate1: 0.18, rate1_out: 0.17, rate2: 0.25, offerNum: 0.063 },
       { type: '4', isMain: '1', rate1: 0.18, rate1_out: 0.17, rate2: 0.25, offerNum: 0.063 }
@@ -880,7 +880,7 @@ const calcCost = () => {
     if (temp.discover2RecruitId) {
       calcConfig = [
       { type: '1', isMain: '1', rate1: hasRecommend2 ? 0.23 : 0.46, rate1_out: hasRecommend2 ? 0.245 : 0.49, rate2: hasRecommend2 ? 0.125 : 0.25, offerNum: hasRecommend2 ? 0.25 : 0.5 },
-      { type: '1', isMain: '2', rate1: 0.23, rate1_out: 0.245, rate2: 0.125, offerNum: 0.25 },
+      { type: '1', isMain: '3', rate1: 0.23, rate1_out: 0.245, rate2: 0.125, offerNum: 0.25 },
       { type: '2', isMain: '1', rate1: 0.18, rate1_out: 0.17, rate2: 0.25, offerNum: 0.063 },
       { type: '3', isMain: '1', rate1: 0.18, rate1_out: 0.17, rate2: 0.25, offerNum: 0.063 },
       { type: '4', isMain: '1', rate1: 0.09, rate1_out: 0.085, rate2: 0.125, offerNum: 0.0315 },
