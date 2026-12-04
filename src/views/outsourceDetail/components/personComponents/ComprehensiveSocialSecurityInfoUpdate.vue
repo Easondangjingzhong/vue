@@ -93,7 +93,18 @@
             </a-form-item>
           </a-col>
         </a-row>
-         <a-row :gutter="24" v-if="outsourceSocialSecurityForm.shebaoStatus != '1'">
+        <a-row :gutter="24" v-if="outsourceSocialSecurityForm.shebaoStatus != '1'">
+          <a-col :span="12">
+            <a-form-item name="yijinStatus" label="一金状态"
+            :rules="[{ required: true, message: '请选择一金状态' }]">
+              <a-select 
+              v-model:value="outsourceSocialSecurityForm.yijinStatus" 
+              :options="currentStatusOption"
+              ></a-select>
+            </a-form-item>
+          </a-col>
+         </a-row>
+         <a-row :gutter="24" v-if="outsourceSocialSecurityForm.yijinStatus != '1'">
           <a-col :span="12">
             <a-form-item name="yijinStandard" label="一金缴纳" :rules="[{ required: true, message: '请填写一金缴纳' }]">
                <a-select 
@@ -112,7 +123,7 @@
             </a-form-item>
           </a-col>
         </a-row>
-          <a-row :gutter="24" v-if="outsourceSocialSecurityForm.shebaoStatus != '1'">
+          <a-row :gutter="24" v-if="outsourceSocialSecurityForm.yijinStatus != '1'">
           <a-col :span="12">
             <a-form-item name="yijinZuidiJishu" label="最低基数" :rules="[{ required: true, message: '请填写最低基数' }]">
                <a-input v-model:value="outsourceSocialSecurityForm.yijinZuidiJishu" disabled />
@@ -124,7 +135,7 @@
             </a-form-item>
           </a-col>
         </a-row>
-        <a-row :gutter="24" v-if="outsourceSocialSecurityForm.shebaoStatus != '1'">
+        <a-row :gutter="24" v-if="outsourceSocialSecurityForm.yijinStatus != '1'">
           <a-col :span="12">
             <a-form-item name="yijinYujiaoTime" label="一金预缴" :rules="[{ required: false, message: '请填写一金预缴' }]">
               <a-date-picker v-model:value="outsourceSocialSecurityForm.yijinYujiaoTime" value-format="YYYY-MM-DD" />
@@ -136,7 +147,7 @@
             </a-form-item>
           </a-col>
         </a-row>
-         <a-row :gutter="24" v-if="outsourceSocialSecurityForm.shebaoStatus != '1'">
+         <a-row :gutter="24" v-if="outsourceSocialSecurityForm.yijinStatus != '1'">
           <a-col :span="12">
             <a-form-item name="yijinYutingTime" label="一金预停" :rules="[{ required: false, message: '请填写一金预停' }]">
               <a-date-picker v-model:value="outsourceSocialSecurityForm.yijinYutingTime" value-format="YYYY-MM-DD" />

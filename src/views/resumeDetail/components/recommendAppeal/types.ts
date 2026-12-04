@@ -53,6 +53,12 @@ export interface AppealPosition {
   eqIds?: string[];
   /** 奥莱线 / 精品线，取不到时为 null */
   line?: string | null;
+  /** 保密职位标记（推荐职位表格行 secret == '是'），仅展示层遮罩，判定仍用真实值 */
+  secret?: string;
+  /** 保密品牌展示文案，如「品牌保密」 */
+  secretBrand?: string;
+  /** 保密公司展示文案 */
+  secretCompany?: string;
 }
 
 export interface AppealRecommendation {

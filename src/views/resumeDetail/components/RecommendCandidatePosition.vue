@@ -555,6 +555,9 @@
       refuseRemark: string;
       rid: string;
       cId: string;
+    secret?: string;
+    secretBrand?: string;
+    secretCompany?: string;
     }
   const formState = ref({
     retail: '',
@@ -751,6 +754,9 @@ resumeDetailStore.queryRecommendCandidatePosition(values).then((res) => {
           temp.index = (res.info.currentPage - 1) * pageSize + (index + 1);
           temp.city = curr.city || '-';
           temp.brand = curr.secret == "是" ?  curr.secretBrand : curr.brand;
+            temp.secret = curr.secret;
+            temp.secretBrand = curr.secretBrand;
+            temp.secretCompany = curr.secretCompany;
           temp.jobTitle = curr.jobTitle || '-';
           temp.workPlace = curr.workPlace || '-';
           temp.turnoverTime = curr.turnoverTime ? formatToDateTime(curr.turnoverTime) : '-';
@@ -831,6 +837,9 @@ resumeDetailStore.queryRecommendCandidatePosition(values).then((res) => {
           temp.index = (res.info.currentPage - 1) * pageSize + (index + 1);
           temp.city = curr.city || '-';
           temp.brand = curr.secret == "是" ?  curr.secretBrand : curr.brand;
+              temp.secret = curr.secret;
+              temp.secretBrand = curr.secretBrand;
+              temp.secretCompany = curr.secretCompany;
           temp.jobTitle = curr.jobTitle || '-';
           temp.workPlace = curr.workPlace || '-';
           temp.turnoverTime = curr.turnoverTime ? formatToDateTime(curr.turnoverTime) : '-';
@@ -910,6 +919,9 @@ resumeDetailStore.queryRecommendCandidatePosition(values).then((res) => {
           temp.index = (res.info.currentPage - 1) * pageSize + (index + 1);
           temp.city = curr.city || '-';
           temp.brand = curr.secret == "是" ?  curr.secretBrand : curr.brand;
+              temp.secret = curr.secret;
+              temp.secretBrand = curr.secretBrand;
+              temp.secretCompany = curr.secretCompany;
           temp.jobTitle = curr.jobTitle || '-';
           temp.workPlace = curr.workPlace || '-';
           temp.turnoverTime = curr.turnoverTime ? formatToDateTime(curr.turnoverTime) : '-';

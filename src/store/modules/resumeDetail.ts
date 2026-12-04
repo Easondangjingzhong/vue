@@ -701,6 +701,9 @@ export const useResumeDetailStore = defineStore('app-Resume', {
       formData.append('appealDeclare', data.appealDeclare || '');
       formData.append('manualConfirms', data.manualConfirms || '');
       formData.append('appealSnapshot', data.appealSnapshot || '');
+      // 查重22（客户限制）返回的限制品牌，非22场景为空串
+      formData.append('limitBrandId', data.limitBrandId || '');
+      formData.append('limitBrandName', data.limitBrandName || '');
       formData.append('file', data.file ? data.file.originFileObj : '');
       formData.append('file2', data.file2 ? data.file2.originFileObj : '');
       const res = await fetchApi.addCandidateRecommendAppeal(formData);

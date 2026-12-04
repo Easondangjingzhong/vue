@@ -6,7 +6,7 @@
  *
  * 固定基准时间：2026-03-20 10:00（周五），便于断言工作日与自然日边界。
  */
-import { buildAppealPayload, evaluateAppeal } from '../appealJudge';
+import { buildAppealPayload, evaluateAppeal, maskSecretText } from '../appealJudge';
 import type {
   AppealContext,
   AppealManualState,
@@ -381,19 +381,19 @@ const cases: AppealCase[] = [
     },
   },
   {
-    name: '申诉职位与原推荐不同且企顾不同人 → 规则 1 第 1 点仍匹配，职位原因只在规则级展示',
+    name: '申诉职位与原推荐不同 → 规则 1 第 1 点与尾部均不匹配，职位原因挂点位',
     run: () => {
       const context = makeContext();
       const { rule } = pick(context, 'R1');
       if (!rule) return '缺少规则 1 结果';
       if (rule.status !== 'blocked') return `职位不同时规则 1 应为 blocked，实际 ${rule.status}`;
       const first = rule.items[0];
-      if (first.verdict !== '匹配')
-        return `企顾不同人时第 1 点应匹配，实际 ${first.verdict}（${first.reason}）`;
-      if (first.caseTag !== '企顾不同')
-        return `第 1 点 caseTag 应为企顾不同，实际 ${first.caseTag}`;
-      if (first.reason.includes('职位'))
-        return `第 1 点原因不应提职位，实际 ${first.reason}`;
+      if (first.verdict !== '不匹配')
+        return `职位前提不成立时第 1 点应不匹配，实际 ${first.verdict}（${first.reason}）`;
+      if (!first.reason.includes('目标职位与原职位不同'))
+        return `第 1 点原因应指向职位不同，实际 ${first.reason}`;
+      if (!rule.tail || rule.tail.verdict !== '不匹配')
+        return `第 1 点不匹配时尾部应不匹配，实际 ${rule.tail?.verdict}`;
       if (!rule.blockReasons.some((item) => item.includes('目标职位与原职位不同')))
         return `规则级应展示职位不同原因，实际 ${rule.blockReasons.join('；')}`;
       return null;
@@ -520,6 +520,60 @@ const cases: AppealCase[] = [
       const { evaluation } = pick(context, 'R2');
       if (evaluation.status !== 'blocked') return `整体状态应为 blocked，实际 ${evaluation.status}`;
       if (evaluation.eligible.length !== 0) return '不应有可申诉规则';
+      return null;
+    },
+  },
+  {
+    name: '保密职位：展示文本遮罩品牌与公司，判定 facts 仍保留真实值',
+    run: () => {
+      const context = makeContext({
+        target: { secret: '是', secretBrand: '品牌保密', secretCompany: '品牌保密' },
+        source: { brandId: TARGET.brandId, brandName: TARGET.brandName },
+      });
+      const text = `与原推荐品牌相同（同为 ${TARGET.brandName}），公司 ${TARGET.companyName}`;
+      const masked = maskSecretText(context, text);
+      if (masked.includes(TARGET.brandName) || masked.includes(TARGET.companyName))
+        return `保密品牌/公司未被遮罩：${masked}`;
+      if (!masked.includes('品牌保密')) return `缺少保密文案：${masked}`;
+      const { rule } = pick(context, 'R4');
+      if (!rule) return '缺少规则 4 结果';
+      if (rule.items[0].facts[0].value !== TARGET.brandName)
+        return `判定 facts 应保留真实品牌名，实际 ${rule.items[0].facts[0].value}`;
+      return null;
+    },
+  },
+  {
+    name: '保密职位：异品牌原推荐品牌不受遮罩影响',
+    run: () => {
+      const context = makeContext({ target: { secret: '是', secretBrand: '品牌保密' } });
+      const masked = maskSecretText(context, `品牌 ${SOURCE.brandName} → ${TARGET.brandName}`);
+      if (!masked.includes(SOURCE.brandName)) return '异品牌原推荐品牌不应被遮罩';
+      if (masked.includes(TARGET.brandName)) return `保密目标品牌未被遮罩：${masked}`;
+      return null;
+    },
+  },
+  {
+    name: '非保密职位：展示文本原样返回',
+    run: () => {
+      const context = makeContext();
+      const text = `品牌 ${TARGET.brandName} · ${TARGET.companyName}`;
+      if (maskSecretText(context, text) !== text) return '非保密职位展示不应变化';
+      return null;
+    },
+  },
+  {
+    name: '保密职位：公司名包含品牌名时先替换公司名避免拆碎',
+    run: () => {
+      const context = makeContext({
+        target: {
+          secret: '是',
+          secretBrand: '品牌保密',
+          secretCompany: '公司保密',
+          companyName: '品牌二集团有限公司',
+        },
+      });
+      const masked = maskSecretText(context, '品牌二集团有限公司 · 品牌二');
+      if (masked !== '公司保密 · 品牌保密') return `应先替换公司名，实际 ${masked}`;
       return null;
     },
   },

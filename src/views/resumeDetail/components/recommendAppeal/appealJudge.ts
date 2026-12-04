@@ -119,6 +119,25 @@ export function normalizePositionName(value?: string | null): string {
     .toLowerCase();
 }
 
+/* ---------------------------------------------------------------- 保密展示 */
+
+/**
+ * 保密职位仅遮罩展示文本：判定与提交快照仍用接口真实值。
+ * secret 标记来自推荐职位表格行，由 fetchAppealContext 挂到 target 上；
+ * 原推荐与本次同品牌/同公司时是同名字符串，一并被替换，异品牌不受影响。
+ */
+export function maskSecretText(context: AppealContext | null | undefined, text: string): string {
+  const target = context?.target;
+  if (!text || !target || target.secret !== '是') return text;
+  let result = text;
+  /* 公司名可能包含品牌名，先替换公司名避免被拆碎 */
+  if (target.companyName)
+    result = result.split(target.companyName).join(target.secretCompany || '品牌保密');
+  if (target.brandName)
+    result = result.split(target.brandName).join(target.secretBrand || '品牌保密');
+  return result;
+}
+
 /* ---------------------------------------------------------------- 小工具 */
 
 function condition(
@@ -324,7 +343,9 @@ export function evaluateAppeal(
       0,
       'R1',
       [fact('', eqNames(latest.eqName, context.targetEqName))],
-      { caseTag: r1CaseTag(eqDiff) },
+      /* 第 1 点预设「同一个 a 职位」：职位前提不成立时本点不匹配，
+         避免点位全匹配与规则级「目标职位与原职位不同」矛盾；公司前提仍留规则级 */
+      { caseTag: r1CaseTag(eqDiff), extraKeys: [COND.TARGET_SAME_POSITION] },
     ),
     buildItem(r1Conditions, COND.LATEST_TERMINATED, 1, 'R1', [
       fact(

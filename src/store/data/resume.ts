@@ -10,7 +10,7 @@ export const marriageEnArr = [
   { label: 'Single', value: 'Single' , cn: '未婚'},
   { label: 'Married Without Children', value: 'Married Without Children' , cn: '已婚未育'},
   { label: 'Married With Children', value: 'Married With Children', cn: '已婚已育' },
-  { label: 'Divorce', value: 'Divorce', cn: '离异' },
+  { label: 'Divorced', value: 'Divorced', cn: '离异' },
 ];
 export const brandArrDetail = [
   {

@@ -16,10 +16,10 @@
         <div class="saas-check-copy">
           <strong>{{ item.text }}</strong>
           <span v-if="item.caseTag || item.facts.length" class="saas-item-case">
-            <b v-if="item.caseTag">{{ item.caseTag }}：</b>
+            <b v-if="item.caseTag">{{ maskText(item.caseTag) }}：</b>
             <span class="saas-facts">
               <span v-for="(fact, factIndex) in item.facts" :key="factIndex" class="saas-fact">
-                <i v-if="fact.key">{{ fact.key }}：</i><b>{{ fact.value }}</b>
+                <i v-if="fact.key">{{ fact.key }}：</i><b>{{ maskText(fact.value) }}</b>
               </span>
             </span>
           </span>
@@ -45,7 +45,7 @@
               <AppealIcon name="shield" small />{{ choiceRisk }}
             </span>
           </span>
-          <em v-if="item.reason">{{ item.reason }}。</em>
+          <em v-if="item.reason">{{ maskText(item.reason) }}。</em>
         </div>
         <span class="saas-check-actions">
           <span class="saas-check-result">{{ item.verdict }}</span>
@@ -100,7 +100,7 @@
 
     <p v-if="rule.blockReasons && rule.blockReasons.length" class="saas-rule-block-reason">
       <AppealIcon name="x" small />
-      <span>本次不可申诉：{{ rule.blockReasons.join('；') }}。</span>
+      <span>本次不可申诉：{{ maskText(rule.blockReasons.join('；')) }}。</span>
     </p>
 
     <p v-if="selected" class="saas-rule-declare">
@@ -120,7 +120,7 @@
     RULE_SOURCE_TEXT,
     ruleDeclare,
   } from './appealRuleText';
-  import { parseDateTime } from './appealJudge';
+  import { parseDateTime, maskSecretText } from './appealJudge';
   import type {
     AppealContext,
     AppealManualKind,
@@ -160,6 +160,9 @@
 
   const manualOptions = R4_MANUAL_OPTIONS;
   const choiceRisk = R4_CHOICE_RISK;
+
+  /* 保密职位：仅渲染时遮罩品牌/公司名，判定结果与快照仍用接口真实值 */
+  const maskText = (text: string) => maskSecretText(props.context, text);
 
   const lead = computed(() => RULE_SOURCE_TEXT[props.rule.id].lead);
 

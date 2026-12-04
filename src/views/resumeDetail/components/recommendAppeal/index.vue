@@ -166,7 +166,12 @@
   import AppealIcon from './AppealIcon.vue';
   import AppealRuleCard from './AppealRuleCard.vue';
   import AppealSubmitModal from './AppealSubmitModal.vue';
-  import { buildAppealPayload, evaluateAppeal, formatDateTime } from './appealJudge';
+  import {
+    buildAppealPayload,
+    evaluateAppeal,
+    formatDateTime,
+    maskSecretText,
+  } from './appealJudge';
   import type {
     AppealContext,
     AppealHrChoice,
@@ -253,6 +258,22 @@
     () => evaluation.value?.rules.find((rule) => rule.status === 'pending') || null,
   );
 
+  /* 等待开放（带解锁时间）的规则：摘要与底部必须点名具体规则号，
+     避免把单条规则的等待时间误读成「四条都不能申诉」 */
+  const timedPendingRules = computed(() =>
+    (evaluation.value?.rules || []).filter((rule) => rule.status === 'pending' && rule.unlockAt),
+  );
+
+  const pendingUnlockSummary = computed(() => {
+    const list = timedPendingRules.value;
+    if (!list.length) return '';
+    const numbers = list.map((rule) => rule.number).join('、');
+    const earliest = list.map((rule) => rule.unlockAt || '').sort()[0];
+    return list.length === 1
+      ? `规则 ${numbers} 于 ${earliest} 自动开放`
+      : `规则 ${numbers} 等待自动开放 · 最早 ${earliest}`;
+  });
+
   const r4NeedsConfirm = computed(() =>
     Boolean(
       evaluation.value &&
@@ -305,7 +326,8 @@
     ];
   });
 
-  /* 只比对前 6 个业务字段，推荐日期与流程状态本来就两行不同 */
+  /* 只比对前 6 个业务字段，推荐日期与流程状态本来就两行不同；
+     差异按接口真实值算，保密遮罩只作用于下方展示行 */
   const diffCols = computed(() =>
     nowCells.value
       .slice(0, 6)
@@ -314,8 +336,14 @@
   );
 
   const compareRows = computed(() => [
-    { label: '本次推荐（申诉方）', cells: nowCells.value },
-    { label: '原推荐（冲突方）', cells: sourceCells.value },
+    {
+      label: '本次推荐（申诉方）',
+      cells: nowCells.value.map((text) => maskSecretText(props.context, text)),
+    },
+    {
+      label: '原推荐（冲突方）',
+      cells: sourceCells.value.map((text) => maskSecretText(props.context, text)),
+    },
   ]);
 
   const caseSub = computed(() => {
@@ -326,7 +354,9 @@
       context.target.brandName,
       context.target.positionName,
       context.applicant.name ? `申请顾问 ${context.applicant.name}` : '',
-    ].filter(Boolean);
+    ]
+      .filter(Boolean)
+      .map((text) => maskSecretText(context, text));
   });
 
   /* ------------------------------------------------------ 结论与文案 */
@@ -352,10 +382,8 @@
         r4NeedsConfirm.value ? ' · 规则 4 待确认' : ''
       }`;
     }
-    if (pendingRule.value?.unlockAt) {
-      return `现在还不能申诉 · ${pendingRule.value.unlockAt} 自动开放${
-        r4NeedsConfirm.value ? ' · 规则 4 待你确认' : ''
-      }`;
+    if (pendingUnlockSummary.value) {
+      return `${pendingUnlockSummary.value}${r4NeedsConfirm.value ? ' · 规则 4 待你确认' : ''}`;
     }
     if (r4NeedsConfirm.value) return '暂不可直接申诉 · 规则 4 待确认';
     return '四条制度理由本次均不匹配';
@@ -369,8 +397,8 @@
     if (evaluation.value?.status === 'incomplete') {
       return '判定数据未同步，暂时不能发起申诉';
     }
-    if (pendingRule.value?.unlockAt) {
-      return `还不能申诉：${pendingRule.value.unlockAt} 系统自动开放这条理由${
+    if (pendingUnlockSummary.value) {
+      return `${pendingUnlockSummary.value}${
         r4NeedsConfirm.value ? '；规则 4 需你先勾选确认结果' : ''
       }`;
     }

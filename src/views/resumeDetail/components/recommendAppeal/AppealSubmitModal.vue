@@ -15,7 +15,7 @@
         <div class="appeal-hero">
           <div class="eyebrow">这次申诉用的理由</div>
           <strong>{{ rule.plainName }}（规则 {{ rule.number }}）</strong>
-          <p>{{ rule.title }}｜{{ rule.scope }}</p>
+          <p>{{ rule.title }}｜{{ maskText(rule.scope) }}</p>
         </div>
 
         <div class="appeal-facts">
@@ -73,6 +73,7 @@
   import type { PropType } from 'vue';
   import AppealIcon from './AppealIcon.vue';
   import { APPEAL_LIABLE_TEXT } from './appealRuleText';
+  import { maskSecretText } from './appealJudge';
   import type { AppealContext, AppealPayload, AppealRuleResult } from './types';
 
   const props = defineProps({
@@ -99,6 +100,9 @@
   const liable = ref(false);
   const liableText = APPEAL_LIABLE_TEXT;
 
+  /* 保密职位：仅渲染时遮罩品牌/公司名，提交载荷仍用接口真实值 */
+  const maskText = (text: string) => maskSecretText(props.context, text);
+
   /* 每次打开都要重新确认责任口径，不沿用上次勾选 */
   watch(
     () => props.open,
@@ -121,7 +125,7 @@
       },
       {
         label: '目标职位',
-        value: `${context.target.positionName} · ${context.target.cityName}`,
+        value: maskText(`${context.target.positionName} · ${context.target.cityName}`),
       },
       {
         label: '接收企业顾问',
@@ -134,7 +138,7 @@
     if (!props.rule) return [];
     return props.rule.conditions
       .filter((item) => item.met)
-      .map((item) => (item.detail ? `${item.label}：${item.detail}` : item.label));
+      .map((item) => maskText(item.detail ? `${item.label}：${item.detail}` : item.label));
   });
 
   const handleCancel = () => {

@@ -745,6 +745,9 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
   const conflictId = ref('');
   const conflictRemark = ref('');
   const conflictRemarkShow = ref('');
+  // 查重22（客户限制）返回的品牌信息：仅保存不展示，供后续提交/复核取用
+  const limitBrandId = ref('');
+  const limitBrandName = ref('');
   const templateType = ref('');
   const screenWidth = Math.round(window.screen.width * window.devicePixelRatio);
   const recommendPersonTemp20 = ref({});
@@ -799,7 +802,11 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
               positionsId: res.info?.positionsId,
               counselor: res.info?.counselor,
               companyName: res.info?.companyName,
-              recruitId: res.info?.recruitId,}
+              recruitId: res.info?.recruitId,
+              secret: res.info?.secret,
+              secretBrand: res.info?.secretBrand,
+              secretCompany: res.info?.secretCompany,
+            };
             template.value = res.info.template == '0' ? '优态' : '我推';
             isExcelTemp.value = res.info.isExcel;
             excelPathTemp.value = res.info.excelPath;
@@ -976,7 +983,14 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
         rid: recommendPerson.value?.rid,
       });
       if (res && res.code == 1 && res.info) {
-        appealContext.value = res.info as AppealContext;
+        const info = res.info as AppealContext;
+        /* 保密标记来自推荐职位表格行：仅展示层遮罩，判定仍用接口真实值 */
+        if (info.target) {
+          info.target.secret = person?.secret;
+          info.target.secretBrand = person?.secretBrand;
+          info.target.secretCompany = person?.secretCompany;
+        }
+        appealContext.value = info;
         return;
       }
       if (!import.meta.env.DEV) {
@@ -1148,9 +1162,14 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
           handleColsePosition();
         } else if (data.code == 22) {
           repeatFlag.value = 22;
-          conflictRemarkShow.value = `此公司在职人员推荐受到限制，需上报直属Leader沟通评估，直属Leader同意后方可提交申诉，并注明：此次推荐本人可掌控投诉风险，且直属 Leader(${data.info})已做评估审核，同意此次推荐;`;
+          // 后端 info 已改为 {leaderName, brandId, brandName}，兼容旧字符串格式
+          const limitInfo = typeof data.info === 'object' && data.info ? data.info : {};
+          const leaderName = typeof data.info === 'object' ? limitInfo.leaderName : data.info;
+          limitBrandId.value = limitInfo.brandId ?? '';
+          limitBrandName.value = limitInfo.brandName ?? '';
+          conflictRemarkShow.value = `此公司在职人员推荐受到限制，需上报直属Leader沟通评估，直属Leader同意后方可提交申诉，并注明：此次推荐本人可掌控投诉风险，且直属 Leader(${leaderName})已做评估审核，同意此次推荐;`;
           conflictRemark.value = `此公司在职人员推荐受到限制，需上报直属Leader沟通评估，直属Leader同意后方可提交申诉，<br/>
-            并注明：此次推荐本人可掌控投诉风险，且直属 Leader(${data.info})已做评估审核，同意此次推荐;`;
+            并注明：此次推荐本人可掌控投诉风险，且直属 Leader(${leaderName})已做评估审核，同意此次推荐;`;
           conflictId.value = '';
           // 客户限制场景没有申诉判定面板，直接加载简历预览供顾问核对
           loadResumePreview();
@@ -1193,6 +1212,8 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
     isExcelTemp.value = '';
     excelPathTemp.value = '';
     conflictId.value = '';
+    limitBrandId.value = '';
+    limitBrandName.value = '';
     isVideo.value = false;
     videoFile.value = [];
     excelFile.value = [];
@@ -1343,6 +1364,9 @@ const loginVueUser: { loginName: ''; loginId: ''; loginTocken: ''; loginType: ''
       companyName: recommendPerson.value?.companyName,
       conflictId: conflictId.value,
       appealType: appealType,
+      // 查重22（客户限制）返回的限制品牌：仅22场景有值，其余场景为空串
+      limitBrandId: limitBrandId.value,
+      limitBrandName: limitBrandName.value,
       recruitId: recommendPerson.value?.recruitId,
       appealRemark: appealRemark,
       // 新判定组件产出：旧后端未接收时会静默丢弃，不影响原有字段
